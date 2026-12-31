@@ -1,0 +1,18 @@
+name = "xinnian-2027"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+# 前端静态文件（index.html）由同一个 Worker 直接托管，前后端同源，不用管 CORS
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "xinnian"
+# ↓↓↓ 换成你自己 `wrangler d1 create xinnian --location apac` 返回的 database_id
+database_id = "00000000-0000-0000-0000-000000000000"
+
+[vars]
+# 2027-02-06 00:00:00 UTC+8（农历正月初一）的 Unix 秒
+OPEN_AT = "1801843200"

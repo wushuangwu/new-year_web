@@ -1,0 +1,15 @@
+{
+  "name": "xinnian-2027",
+  "private": true,
+  "version": "1.0.0",
+  "description": "候春 · 2027 农历新年倒计时 · 新年号留言站",
+  "scripts": {
+    "dev": "wrangler dev --local --port 8787",
+    "deploy": "wrangler deploy",
+    "db:local": "wrangler d1 execute xinnian --local --file=./schema.sql",
+    "db:remote": "wrangler d1 execute xinnian --remote --file=./schema.sql"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

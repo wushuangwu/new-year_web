@@ -1,0 +1,2863 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0405" />
+<title>候春 · 丁未新年</title>
+<style>
+  :root{
+    --ink:#080405;
+    --red-deep:#5c1210;
+    --red:#8c1c13;
+    --red-lit:#c0392b;
+    --gold:#d9b063;
+    --gold-lit:#f7e6bf;
+    --gold-dim:rgba(217,176,99,.38);
+    --serif: "Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;
+    --num: "Times New Roman","Songti SC",serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--ink);color:var(--gold-lit);font-family:var(--serif);
+    overflow:hidden;-webkit-font-smoothing:antialiased}
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(120% 70% at 50% -15%, rgba(150,42,28,.55), transparent 62%),
+      radial-gradient(90% 55% at 50% 118%, rgba(118,22,18,.5), transparent 66%),
+      radial-gradient(55% 40% at 50% 46%, rgba(78,16,20,.55), transparent 72%);
+  }
+  body::after{ /* 细颗粒抖动，压掉大面积渐变的分层色带 */
+    content:"";position:fixed;inset:0;z-index:1;pointer-events:none;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(255,255,255,.028) 0 1px, transparent 1px 2px),
+      repeating-linear-gradient(90deg, rgba(0,0,0,.03) 0 1px, transparent 1px 2px);
+    mix-blend-mode:overlay;
+  }
+  canvas#sky{position:fixed;inset:0;z-index:0;pointer-events:none}
+  canvas#fx{position:fixed;inset:0;z-index:64;pointer-events:none}
+
+  #app{position:relative;z-index:10;height:100%}
+
+  /* ---------- 视图 ---------- */
+  .view{
+    position:absolute;inset:0;display:none;flex-direction:column;
+    padding:calc(18px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));
+    overflow-y:auto;overscroll-behavior:contain;
+  }
+  .view.on{display:flex;animation:viewIn .45s cubic-bezier(.2,.7,.3,1) both}
+  @keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  /* ---------- 门厅 ---------- */
+  #view-gate{align-items:center;justify-content:center}
+  .gate-card{
+    width:min(92vw,430px);padding:44px 26px 30px;text-align:center;position:relative;
+    border:1px solid var(--gold-dim);border-radius:3px;
+    background:linear-gradient(180deg, rgba(80,16,14,.72), rgba(16,5,7,.9));
+    box-shadow:0 0 70px rgba(180,60,40,.22), 0 24px 60px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.03);
+  }
+  .gate-card::before,.gate-card::after{
+    content:"";position:absolute;width:14px;height:14px;border:1px solid var(--gold);opacity:.55;
+  }
+  .gate-card::before{top:10px;left:10px;border-right:0;border-bottom:0}
+  .gate-card::after{bottom:10px;right:10px;border-left:0;border-top:0}
+
+  .seal{
+    width:56px;height:56px;margin:0 auto 20px;display:grid;place-items:center;
+    background:linear-gradient(160deg,#b63226,#7a1710);border:1px solid rgba(247,230,191,.45);
+    border-radius:4px;color:#fbeecb;font-size:17px;letter-spacing:.1em;
+    box-shadow:0 6px 18px rgba(0,0,0,.45), inset 0 0 12px rgba(0,0,0,.3);
+    writing-mode:vertical-rl;line-height:1.1;padding:4px 2px;
+  }
+  h1{margin:0 0 10px;font-size:clamp(30px,9vw,40px);font-weight:400;letter-spacing:.3em;
+     text-indent:.3em;color:var(--gold-lit);text-shadow:0 0 26px rgba(255,190,120,.35)}
+  .sub{margin:0 0 26px;font-size:13px;letter-spacing:.16em;color:rgba(233,200,150,.62)}
+
+  input{
+    width:100%;padding:14px 16px;background:rgba(255,240,215,.055);
+    border:1px solid rgba(217,176,99,.28);border-radius:2px;color:var(--gold-lit);
+    font-family:inherit;font-size:16px;letter-spacing:.06em;text-align:center;outline:none;
+    transition:border-color .2s, box-shadow .2s;
+  }
+  input::placeholder{color:rgba(233,200,150,.34);letter-spacing:.1em}
+  input:focus{border-color:var(--gold);box-shadow:0 0 0 1px rgba(217,176,99,.3), 0 0 24px rgba(217,176,99,.12)}
+
+  .btn{
+    appearance:none;border:1px solid rgba(217,176,99,.42);background:transparent;color:var(--gold-lit);
+    padding:13px 22px;font-family:inherit;font-size:15px;letter-spacing:.16em;border-radius:2px;
+    cursor:pointer;transition:background .22s,border-color .22s,transform .12s;
+  }
+  .btn:active{transform:translateY(1px)}
+  a.btn{display:block;text-align:center;text-decoration:none;box-sizing:border-box}
+  .btn:hover{background:rgba(217,176,99,.1);border-color:var(--gold)}
+  .btn.primary{
+    background:linear-gradient(180deg,#bc3a2c,#8a1c15);border-color:#d97a63;color:#fff6e6;
+    box-shadow:0 10px 26px rgba(160,44,32,.34);
+  }
+  .btn.primary:hover{background:linear-gradient(180deg,#cd4736,#9a2418)}
+  .btn.block{width:100%;margin-top:16px}
+  .link{display:inline-block;margin-top:18px;font-size:12.5px;letter-spacing:.1em;
+    color:rgba(233,200,150,.55);cursor:pointer;border-bottom:1px dashed rgba(217,176,99,.3);padding-bottom:2px}
+  .link:hover{color:var(--gold-lit)}
+  .tip{min-height:20px;margin:12px 0 0;font-size:12.5px;letter-spacing:.06em;color:#e8836d}
+  .tip.ok{color:#9fd0a8}
+  .restore{margin-top:18px;padding-top:18px;border-top:1px dashed rgba(217,176,99,.2);display:grid;gap:10px}
+  .hidden{display:none!important}
+
+  /* ---------- 主页 ---------- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:0 0 auto}
+  .identity{display:flex;align-items:center;gap:10px;min-width:0}
+  .badge{
+    font-family:"Courier New",monospace;font-size:13px;letter-spacing:.16em;padding:5px 10px;border-radius:2px;
+    border:1px solid rgba(247,230,191,.5);color:#fff3dc;
+    background:linear-gradient(180deg,rgba(166,42,30,.95),rgba(104,18,14,.95));
+    box-shadow:0 4px 14px rgba(0,0,0,.4);white-space:nowrap;
+  }
+  .nick{font-size:15px;letter-spacing:.08em;color:var(--gold-lit);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .icon-btn{
+    appearance:none;background:transparent;border:1px solid rgba(217,176,99,.3);color:rgba(233,200,150,.8);
+    font-family:inherit;font-size:12px;letter-spacing:.1em;padding:7px 11px;border-radius:2px;cursor:pointer;white-space:nowrap;
+  }
+  .icon-btn:hover{border-color:var(--gold);color:var(--gold-lit)}
+
+  .hero{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    position:relative;padding:16px 0;isolation:isolate;overflow:hidden}
+  .hero::before{ /* 背景「春」字水印 */
+    content:"春";position:absolute;left:50%;top:50%;transform:translate(-50%,-53%);z-index:-1;
+    font-family:var(--serif);font-size:min(46vw,300px);line-height:1;
+    color:rgba(217,176,99,.022);pointer-events:none;user-select:none;
+  }
+
+  .eyebrow{margin:0 0 18px;font-size:12px;letter-spacing:.42em;text-indent:.42em;color:rgba(233,200,150,.62)}
+  .cd{display:flex;align-items:flex-end;justify-content:space-between;gap:clamp(2px,1vw,12px);
+    width:100%;max-width:520px}
+  .unit{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center}
+  .unit b{font-family:var(--num);font-weight:400;font-size:clamp(40px,16vw,96px);line-height:.94;
+    color:#fbeecb;font-variant-numeric:tabular-nums;
+    text-shadow:0 0 32px rgba(255,190,120,.4), 0 2px 0 rgba(110,26,18,.65)}
+  .unit i{font-style:normal;margin-top:11px;font-size:clamp(10.5px,3vw,13px);letter-spacing:.34em;
+    text-indent:.34em;color:rgba(233,200,150,.6)}
+  .hero-sub{margin:26px 0 0;font-size:13.5px;letter-spacing:.22em;text-indent:.22em;color:rgba(233,200,150,.78)}
+  .together{margin:12px 0 0;font-size:12px;letter-spacing:.12em;color:rgba(233,200,150,.52);text-align:center}
+
+  .actions{flex:0 0 auto;display:grid;gap:11px;padding-top:14px;width:100%;max-width:560px;margin:0 auto}
+  .actions .btn{width:100%}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+  .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#e2553f;margin-left:6px;
+    vertical-align:middle;animation:pulse 1.8s ease-in-out infinite;box-shadow:0 0 8px #e2553f}
+  @keyframes pulse{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:1;transform:scale(1.1)}}
+
+  /* ---------- 通用子页 ---------- */
+  .page-head{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding-bottom:16px;
+    border-bottom:1px solid rgba(217,176,99,.16)}
+  .back{appearance:none;background:transparent;border:0;color:rgba(233,200,150,.7);font-family:inherit;
+    font-size:14px;letter-spacing:.1em;cursor:pointer;padding:4px 0}
+  .back:hover{color:var(--gold-lit)}
+  .page-title{flex:1;text-align:center;font-size:16px;letter-spacing:.3em;text-indent:.3em;color:var(--gold-lit)}
+  .page-body{flex:1 1 auto;display:flex;flex-direction:column;gap:14px;padding-top:22px;
+    width:100%;max-width:640px;margin:0 auto}
+  #view-wall .page-body{justify-content:center;padding-bottom:12px}
+
+  /* ---------- 写信 ---------- */
+  .field{display:grid;gap:8px}
+  .label{font-size:12px;letter-spacing:.18em;color:rgba(233,200,150,.5)}
+  .to-wrap{display:flex;align-items:center;gap:10px}
+  .to-wrap input{flex:1;text-align:left;font-family:"Courier New",monospace;letter-spacing:.2em;font-size:17px}
+  .to-name{font-size:13px;letter-spacing:.06em;color:rgba(233,200,150,.62);min-height:18px}
+  .to-name.bad{color:#e8836d}
+  textarea{
+    width:100%;min-height:150px;padding:16px;resize:vertical;background:rgba(255,240,215,.05);
+    border:1px solid rgba(217,176,99,.26);border-radius:2px;color:var(--gold-lit);
+    font-family:inherit;font-size:15.5px;line-height:1.85;letter-spacing:.03em;outline:none;
+  }
+  textarea:focus{border-color:var(--gold)}
+  textarea::placeholder{color:rgba(233,200,150,.32)}
+  .counter{text-align:right;font-size:11.5px;letter-spacing:.1em;color:rgba(233,200,150,.4)}
+  .counter.warn{color:#e8a06d}
+
+  /* ---------- 收信 ---------- */
+  .sealed{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+  .envelope{width:min(78vw,320px);aspect-ratio:1.52/1;position:relative;border-radius:3px;
+    border:1px solid rgba(217,176,99,.35);display:grid;place-items:center;
+    background:linear-gradient(158deg,#5d130f,#2a090a 62%,#1a0607);
+    box-shadow:0 22px 50px rgba(0,0,0,.5), inset 0 0 40px rgba(0,0,0,.45)}
+  .envelope::before{
+    content:"";position:absolute;inset:0;border-radius:3px;pointer-events:none;
+    background:linear-gradient(135deg, transparent 49.6%, rgba(217,176,99,.22) 49.6% 50.4%, transparent 50.4%);
+  }
+  .wax{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;position:relative;z-index:5;
+    background:radial-gradient(circle at 34% 28%, #c8432f, #6d120e 78%);
+    border:1px solid rgba(247,230,191,.42);color:#f7e0b6;font-size:19px;letter-spacing:.06em;
+    box-shadow:0 8px 22px rgba(0,0,0,.55), inset 0 0 14px rgba(0,0,0,.4)}
+  .sealed h2{margin:0;font-size:19px;font-weight:400;letter-spacing:.26em;text-indent:.26em;color:var(--gold-lit)}
+  .sealed p{margin:0;font-size:13px;letter-spacing:.14em;color:rgba(233,200,150,.55);text-align:center;line-height:1.9}
+  .sealed.tappable{cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
+  .sealed.tappable:focus-visible{outline:1px solid rgba(217,176,99,.5);outline-offset:8px}
+  .wax.pulse{animation:waxBreath 2.2s ease-in-out infinite}
+  @keyframes waxBreath{
+    0%,100%{transform:scale(1);box-shadow:0 8px 22px rgba(0,0,0,.55), inset 0 0 14px rgba(0,0,0,.4)}
+    50%{transform:scale(1.075);box-shadow:0 10px 28px rgba(0,0,0,.6), 0 0 26px rgba(206,84,52,.5), inset 0 0 14px rgba(0,0,0,.4)}
+  }
+
+  .letters{display:grid;gap:12px;padding-bottom:20px}
+  .letter{border:1px solid rgba(217,176,99,.2);border-left:2px solid var(--gold);border-radius:2px;
+    padding:15px 16px;background:linear-gradient(180deg, rgba(70,14,12,.5), rgba(20,7,8,.55));
+    cursor:pointer;transition:border-color .2s,background .2s}
+  .letter:hover{border-color:rgba(217,176,99,.45);background:linear-gradient(180deg, rgba(88,18,14,.6), rgba(26,8,9,.6))}
+  .letter-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+  .letter-from{display:flex;align-items:center;gap:8px;min-width:0;font-size:13px;letter-spacing:.06em;
+    color:rgba(233,200,150,.78)}
+  .letter-from>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .letter-from .badge{font-size:11px;padding:3px 7px;letter-spacing:.1em}
+  .letter-time{flex:0 0 auto;font-size:11px;letter-spacing:.04em;color:rgba(233,200,150,.36);white-space:nowrap}
+  .letter-body{margin:0;font-size:15px;line-height:1.85;color:#f0dfbe;white-space:pre-wrap;word-break:break-word}
+  .empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+    font-size:13px;letter-spacing:.16em;color:rgba(233,200,150,.42);text-align:center}
+
+  /* ---------- 星光墙 ---------- */
+  .wall{position:relative;width:100%;aspect-ratio:1/1.05;max-height:56vh;border:1px solid rgba(217,176,99,.18);
+    border-radius:3px;overflow:hidden;
+    background:radial-gradient(circle at 50% 42%, rgba(52,13,17,.92), rgba(4,2,4,.97));}
+  .starnode{position:absolute;display:flex;flex-direction:column;align-items:center;gap:6px;
+    transform:translate(-50%,-50%)}
+  .star{display:block;width:5px;height:5px;border-radius:50%;background:#ffe9bd;
+    box-shadow:0 0 8px rgba(255,214,140,.9);animation:twinkle 3.4s ease-in-out infinite}
+  .star.me{width:9px;height:9px;background:#fff;box-shadow:0 0 16px #ffd27a, 0 0 30px rgba(255,180,90,.6)}
+  .star-label{font-style:normal;font-size:9px;letter-spacing:.08em;white-space:nowrap;
+    color:rgba(233,200,150,.4)}
+  @keyframes twinkle{0%,100%{opacity:.45;transform:scale(.9)}50%{opacity:1;transform:scale(1.15)}}
+  .wall-count{text-align:center;font-size:13px;letter-spacing:.14em;color:rgba(233,200,150,.6);line-height:1.9}
+  .wall-count b{font-family:var(--num);font-size:26px;color:var(--gold-lit);letter-spacing:.04em}
+  .wall-count span{display:block;margin-top:9px;font-size:11.5px;letter-spacing:.1em;color:rgba(233,200,150,.34)}
+  .wall-shuffle{margin-top:2px;align-self:center;appearance:none;cursor:pointer;
+    padding:9px 22px;font-family:inherit;font-size:12px;letter-spacing:.2em;
+    color:rgba(233,200,150,.78);background:transparent;
+    border:1px solid rgba(217,176,99,.28);border-radius:2px}
+  .wall-shuffle:hover{border-color:rgba(217,176,99,.55);color:var(--gold-lit)}
+  .star-nick{font-size:9.5px;line-height:1.3;letter-spacing:.02em;color:rgba(233,200,150,.52);
+    max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  /* ---------- 弹层 ---------- */
+  .modal{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:24px;
+    background:rgba(4,2,3,.78);backdrop-filter:blur(6px);animation:fadeIn .25s both}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  .card{width:min(90vw,360px);padding:26px 22px;text-align:center;border:1px solid rgba(217,176,99,.35);
+    border-radius:3px;background:linear-gradient(180deg,#4b100e,#160608);
+    box-shadow:0 24px 60px rgba(0,0,0,.6)}
+  .card h3{margin:0 0 4px;font-size:12px;font-weight:400;letter-spacing:.3em;text-indent:.3em;color:rgba(233,200,150,.5)}
+  .card .big-no{font-family:var(--num);font-size:52px;letter-spacing:.08em;color:#fff1d4;
+    text-shadow:0 0 30px rgba(255,190,120,.45);margin:6px 0 2px}
+  .card .who{font-size:14px;letter-spacing:.1em;color:rgba(233,200,150,.75);margin-bottom:18px}
+  .code-box{padding:12px;border:1px dashed rgba(217,176,99,.4);border-radius:2px;
+    font-family:"Courier New",monospace;font-size:18px;letter-spacing:.28em;color:var(--gold-lit);
+    background:rgba(255,240,215,.05);margin-bottom:10px}
+  .card .note{font-size:11.5px;line-height:1.9;letter-spacing:.04em;color:rgba(233,200,150,.46);margin:0 0 16px}
+
+  .toast{position:fixed;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));z-index:90;
+    transform:translate(-50%,14px);opacity:0;pointer-events:none;transition:.3s;
+    max-width:86vw;padding:11px 18px;border:1px solid rgba(217,176,99,.4);border-radius:2px;
+    background:rgba(30,8,9,.94);color:var(--gold-lit);font-size:13px;letter-spacing:.08em;text-align:center;
+    box-shadow:0 12px 30px rgba(0,0,0,.5)}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+
+  .mode-badge{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));
+    z-index:70;font-size:10px;letter-spacing:.1em;padding:3px 9px;border-radius:999px;
+    border:1px solid rgba(217,176,99,.22);color:rgba(233,200,150,.45);background:rgba(20,6,7,.55)}
+
+  @media (max-height:700px){
+    .unit b{font-size:clamp(32px,12vw,64px)}
+    .hero-sub{margin-top:14px}
+  }
+
+  /* ================= 新增：顶部右侧按钮 ================= */
+  .top-actions{display:flex;gap:8px;flex:0 0 auto}
+
+  /* ================= 新增：秒数脉冲 ================= */
+  .unit b{display:block;transform-origin:50% 62%}
+  .unit b.tick{animation:numTick .34s cubic-bezier(.22,.9,.3,1)}
+  @keyframes numTick{0%{transform:scale(1)}34%{transform:scale(1.115)}100%{transform:scale(1)}}
+
+  /* ================= 新增：新年签 ================= */
+  .fortune-stage{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:10px 0 20px}
+  .tube{position:relative;width:170px;height:236px}
+  .tube .sticks{position:absolute;left:50%;bottom:54px;width:132px;height:168px;transform:translateX(-50%)}
+  .tube .sticks i{position:absolute;left:50%;bottom:0;width:8px;margin-left:-4px;border-radius:4px 4px 1px 1px;
+    background:linear-gradient(180deg,#f4dfb0,#cfae76 55%,#987641);
+    transform-origin:50% 100%;transform:rotate(var(--r,0deg));
+    box-shadow:0 0 10px rgba(0,0,0,.45), inset -1px 0 0 rgba(120,80,30,.5)}
+  .tube .body{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:138px;height:130px;z-index:2;
+    border-radius:5px 5px 12px 12px;border:1px solid rgba(217,176,99,.5);
+    background:linear-gradient(180deg,#8f2c1d,#58130c 62%,#350a06);
+    box-shadow:0 20px 46px rgba(0,0,0,.55), inset 0 10px 22px rgba(0,0,0,.45)}
+  .tube .body::before{content:"签";position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);
+    font-size:30px;color:rgba(247,230,191,.45)}
+  .tube .body::after{content:"";position:absolute;left:14px;right:14px;top:7px;height:16px;border-radius:50%;
+    background:radial-gradient(ellipse at 50% 42%, rgba(0,0,0,.85), transparent 72%)}
+  .tube.shaking .sticks{animation:tubeShake .4s ease-in-out 2}
+  @keyframes tubeShake{
+    0%,100%{transform:translateX(-50%) rotate(0)}
+    25%{transform:translateX(-50%) rotate(-6deg)}
+    75%{transform:translateX(-50%) rotate(6deg)}
+  }
+  .tube-note{margin:0;font-size:12.5px;letter-spacing:.2em;color:rgba(233,200,150,.5);text-align:center;line-height:2}
+
+  .stick-card{position:relative;width:min(90vw,318px);margin:0 auto;padding:24px 20px 26px;border-radius:3px;
+    background:linear-gradient(160deg,#f7ead0,#e8d5ae 58%,#dbc392);color:#4a2110;
+    box-shadow:0 26px 60px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.5), inset 0 0 70px rgba(150,100,40,.16);
+    animation:stickIn .55s cubic-bezier(.2,.8,.3,1) both}
+  @keyframes stickIn{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:none}}
+  .stick-card .sk-top{text-align:center;font-size:12px;letter-spacing:.24em;color:rgba(74,33,16,.62)}
+  .stick-card .sk-no{font-family:var(--num);font-size:16px;color:#8c1c13;letter-spacing:.08em}
+  .poem{display:flex;flex-direction:row-reverse;align-items:flex-start;justify-content:center;gap:15px;margin:22px 0 20px}
+  .poem span{writing-mode:vertical-rl;font-size:18px;line-height:1;letter-spacing:.16em;color:#3b190b}
+  .sk-read{padding-top:14px;border-top:1px solid rgba(140,28,19,.2);text-align:center;
+    font-size:13.5px;line-height:1.95;letter-spacing:.03em;color:rgba(61,26,12,.84)}
+  .sk-yiji{display:flex;justify-content:center;gap:14px;margin-top:13px;font-size:12.5px;color:rgba(61,26,12,.7);flex-wrap:wrap}
+  .sk-yiji b{font-weight:400;color:#8c1c13}
+  .seal-mark{position:absolute;right:13px;bottom:13px;width:30px;padding:5px 4px;display:grid;place-items:center;
+    border:2px solid #a8271a;border-radius:3px;color:#a8271a;font-size:12px;line-height:1.15;
+    writing-mode:vertical-rl;letter-spacing:.04em;transform:rotate(-4deg);opacity:.92}
+  .seal-mark.mid{border-color:#8a6a2f;color:#8a6a2f}
+  .seal-mark.low{border-color:#7a6f68;color:#7a6f68}
+  .fortune-actions{display:grid;gap:10px;width:100%;max-width:340px;margin:0 auto}
+  .fortune-actions .row2{gap:10px}
+  .fortune-actions .btn{padding:12px 14px;font-size:14px}
+
+  /* ================= 新增：小游戏入口 ================= */
+  .game-card{appearance:none;position:relative;width:100%;text-align:left;padding:22px 20px;border-radius:3px;cursor:pointer;
+    border:1px solid rgba(217,176,99,.28);color:var(--gold-lit);font-family:inherit;
+    background:linear-gradient(160deg,rgba(86,18,14,.72),rgba(18,6,7,.88));
+    box-shadow:0 14px 34px rgba(0,0,0,.4);transition:border-color .2s,transform .12s}
+  .game-card:hover{border-color:rgba(217,176,99,.55)}
+  .game-card:active{transform:translateY(1px)}
+  .game-card .gc-title{display:block;font-size:19px;letter-spacing:.3em;text-indent:.3em;margin-bottom:9px}
+  .game-card .gc-desc{display:block;font-size:12.5px;letter-spacing:.06em;color:rgba(233,200,150,.48);line-height:1.8}
+  .game-card .gc-state{display:block;margin-top:12px;font-size:11.5px;letter-spacing:.1em;color:rgba(233,200,150,.42)}
+  .game-card .gc-state.on{color:#a9d6b0}
+  .game-card .gc-state.warn{color:#e8a06d}
+  .games-note{margin:20px 6px 0;font-size:12px;line-height:2.1;letter-spacing:.08em;
+    color:rgba(233,200,150,.34);text-align:center}
+  .games-note b{color:rgba(233,200,150,.55);font-weight:400}
+
+  /* ================= 新增：烟花墙 ================= */
+  .fw-sky{position:relative;width:100%;height:32vh;min-height:180px;border:1px solid rgba(217,176,99,.16);
+    border-radius:3px;overflow:hidden;
+    background:radial-gradient(circle at 50% 118%, rgba(78,18,18,.85), rgba(4,2,4,.98))}
+  .fw-dot{position:absolute;width:26px;height:26px;transform:translate(-50%,-50%);pointer-events:none}
+  .fw-dot b{position:absolute;inset:0;border-radius:50%;
+    background:radial-gradient(circle,#fff6dc 0%,hsla(var(--h),96%,76%,.92) 22%,hsla(var(--h),92%,55%,.28) 46%,transparent 70%);
+    box-shadow:0 0 18px hsla(var(--h),95%,64%,.55);
+    animation:fwTwinkle 3.2s ease-in-out infinite}
+  .fw-dot i{position:absolute;left:50%;top:50%;width:210%;height:1px;transform:translate(-50%,-50%);
+    background:linear-gradient(90deg,transparent,hsla(var(--h),96%,86%,.7),transparent)}
+  .fw-dot i.v{width:1px;height:210%;
+    background:linear-gradient(180deg,transparent,hsla(var(--h),96%,86%,.7),transparent)}
+  @keyframes fwTwinkle{0%,100%{transform:scale(.7);opacity:.5}50%{transform:scale(1.18);opacity:1}}
+  .fw-hud{text-align:center;font-size:13px;letter-spacing:.14em;color:rgba(233,200,150,.62);line-height:1.9}
+  .fw-hud b{font-family:var(--num);font-size:24px;color:var(--gold-lit);letter-spacing:.04em}
+
+  /* ================= 新增：排行榜 ================= */
+  .board{display:grid;gap:8px;width:100%;max-width:540px;margin:4px auto 0}
+  .board-head{display:flex;align-items:center;gap:10px;margin:6px 0 0;font-size:11.5px;letter-spacing:.18em;
+    color:rgba(233,200,150,.42)}
+  .board-head::before,.board-head::after{content:"";flex:1;height:1px;background:rgba(217,176,99,.18)}
+  .rank-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:2px;
+    border:1px solid rgba(217,176,99,.14);background:rgba(255,240,215,.028);font-size:13px}
+  .rank-row .rk{flex:0 0 20px;text-align:center;font-family:var(--num);font-size:14px;color:rgba(233,200,150,.48)}
+  .rank-row .who{flex:1 1 auto;display:flex;align-items:center;gap:7px;min-width:0}
+  .rank-row .who em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rank-row .who .badge{font-size:10px;padding:2px 6px;letter-spacing:.08em}
+  .rank-row .val{flex:0 0 auto;font-family:var(--num);font-size:16px;color:var(--gold-lit)}
+  .rank-row .title{flex:0 0 auto;font-size:10px;letter-spacing:.06em;padding:2px 7px;border-radius:999px;
+    border:1px solid currentColor;opacity:.9}
+  .rank-row.r1{border-color:rgba(247,214,120,.7);background:linear-gradient(90deg,rgba(200,158,56,.2),rgba(255,240,215,.03));
+    box-shadow:0 0 26px rgba(240,190,90,.14)}
+  .rank-row.r1 .rk{color:#ffe3a0}
+  .rank-row.r1 .val{color:#fff1cd}
+  .rank-row.r2{border-color:rgba(216,224,234,.45);background:rgba(210,220,230,.06)}
+  .rank-row.r2 .rk{color:#e2e9f2}
+  .rank-row.r3{border-color:rgba(206,146,96,.5);background:rgba(190,120,70,.08)}
+  .rank-row.r3 .rk{color:#e8b98c}
+  .rank-row.mine{outline:1px dashed rgba(217,176,99,.55);outline-offset:1px}
+  .board-empty{text-align:center;font-size:12px;letter-spacing:.1em;color:rgba(233,200,150,.35);padding:10px 0}
+
+  /* ================= 新增：打年兽 ================= */
+  .nian-hud{display:flex;align-items:center;justify-content:space-between;
+    font-size:12px;letter-spacing:.16em;color:rgba(233,200,150,.55)}
+  .nian-hud b{font-family:var(--num);font-size:22px;color:var(--gold-lit);margin-left:8px;letter-spacing:.04em}
+  .nian-hud b.hot{color:#ffb08a;text-shadow:0 0 14px rgba(255,140,90,.5)}
+  .nian-field{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;height:min(33vh,230px);
+    padding:14px 6px 0;border:1px solid rgba(217,176,99,.16);border-radius:3px;overflow:hidden;
+    background:
+      radial-gradient(ellipse at 50% 112%, rgba(124,38,22,.5), transparent 62%),
+      radial-gradient(circle at 50% -10%, rgba(84,20,16,.7), rgba(6,3,4,.92))}
+  .nian-field::before{content:"年";position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);
+    font-family:var(--serif);font-size:min(38vw,150px);line-height:1;color:rgba(217,176,99,.035);
+    pointer-events:none;user-select:none}
+  .hole{position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:26px}
+  .hole::before{content:"";position:absolute;left:50%;bottom:6px;transform:translateX(-50%);
+    width:84%;height:26px;border-radius:50%;z-index:1;
+    background:radial-gradient(ellipse at 50% 26%, #240805, #0a0305 76%);
+    box-shadow:inset 0 6px 12px rgba(0,0,0,.95), 0 1px 0 rgba(217,176,99,.12)}
+  .hole::after{content:"";position:absolute;left:50%;bottom:24px;transform:translateX(-50%);
+    width:66%;height:8px;border-radius:50%;z-index:1;
+    background:radial-gradient(ellipse at 50% 100%, rgba(150,76,38,.26), transparent 74%)}
+  .beast{position:relative;width:78px;height:82px;z-index:2;opacity:0;pointer-events:none;
+    transform:translateY(58%) scale(.86);transition:transform .12s ease-out,opacity .12s}
+  .beast.up{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
+  .beast .bd{position:absolute;inset:10px 0 0;border-radius:46% 46% 38% 38%;
+    background:radial-gradient(circle at 36% 26%,#e4563c,#95190f 66%,#5c0c07);
+    box-shadow:inset 0 -10px 18px rgba(0,0,0,.45), 0 10px 22px rgba(0,0,0,.5), 0 0 24px rgba(220,80,50,.3)}
+  .beast .horn{position:absolute;top:3px;width:0;height:0;border-left:8px solid transparent;
+    border-right:8px solid transparent;border-bottom:17px solid #dcb466}
+  .beast .horn.l{left:13px;transform:rotate(-18deg)}
+  .beast .horn.r{right:13px;transform:rotate(18deg)}
+  .beast .eye{position:absolute;top:36px;width:10px;height:10px;border-radius:50%;background:#fff6e0;
+    box-shadow:0 0 9px rgba(255,220,160,.85)}
+  .beast .eye.l{left:22px}.beast .eye.r{right:22px}
+  .beast .eye::after{content:"";position:absolute;left:3px;top:3px;width:4px;height:4px;border-radius:50%;background:#2a0a06}
+  .beast .brow{position:absolute;top:27px;width:13px;height:2.5px;border-radius:2px;background:#5e0d08}
+  .beast .brow.l{left:18px;transform:rotate(15deg)}
+  .beast .brow.r{right:18px;transform:rotate(-15deg)}
+  .beast .fang{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:0;height:0;
+    border-left:5px solid transparent;border-right:5px solid transparent;border-top:11px solid #ffeecb}
+  .beast.hit{animation:beastHit .26s ease-out forwards}
+  @keyframes beastHit{0%{transform:translateY(0) scale(1)}45%{transform:translateY(-5px) scale(1.15)}100%{transform:translateY(8px) scale(.88);opacity:0}}
+  .pop{position:absolute;left:50%;top:16%;transform:translate(-50%,0);z-index:6;pointer-events:none;
+    font-family:var(--num);font-size:19px;color:#ffe1a4;text-shadow:0 0 12px rgba(255,190,110,.85);
+    animation:popUp .72s ease-out forwards}
+  .pop.bad{color:#e8836d;text-shadow:0 0 12px rgba(230,120,90,.6)}
+  @keyframes popUp{
+    from{opacity:0;transform:translate(-50%,6px) scale(.9)}
+    28%{opacity:1}
+    to{opacity:0;transform:translate(-50%,-44px) scale(1.04)}
+  }
+  .nian-tip{margin:0;text-align:center;font-size:12.5px;letter-spacing:.1em;color:rgba(233,200,150,.5);min-height:20px}
+
+  /* ================= 新增：启封动画 ================= */
+  .envelope{perspective:820px}
+  .envelope .flap{position:absolute;left:0;right:0;top:0;height:53%;z-index:3;transform-origin:50% 0;
+    background:linear-gradient(180deg,#711911,#3d0d0a);clip-path:polygon(0 0,100% 0,50% 100%);
+    transition:transform .52s cubic-bezier(.38,0,.32,1);backface-visibility:hidden}
+  .envelope.opened .flap{transform:rotateX(-172deg)}
+  .envelope .letter-peek{position:absolute;left:50%;top:29%;transform:translate(-50%,34%);width:70%;height:52%;z-index:2;
+    border-radius:2px;opacity:0;
+    background:
+      repeating-linear-gradient(180deg, transparent 0 12px, rgba(158,116,66,.2) 12px 13px),
+      linear-gradient(180deg,#f9eed7,#e7d3ac 70%,#dcc59c);
+    box-shadow:0 -3px 16px rgba(0,0,0,.4);
+    transition:transform .52s .16s cubic-bezier(.3,1,.4,1),opacity .3s .16s}
+  .envelope.opened .letter-peek{opacity:.97;transform:translate(-50%,-8%)}
+  .envelope.opened::before{opacity:0;transition:opacity .2s}
+  .envelope .pocket{position:absolute;left:0;right:0;bottom:0;height:38%;z-index:4;border-radius:0 0 3px 3px;
+    background:linear-gradient(180deg,rgba(92,18,14,.96),#320a07 70%);
+    box-shadow:0 -6px 14px rgba(0,0,0,.45), inset 0 1px 0 rgba(217,176,99,.22)}
+  .envelope .glow{position:absolute;inset:0;border-radius:3px;pointer-events:none;opacity:0;z-index:1;
+    background:radial-gradient(ellipse at 50% 42%,rgba(255,214,150,.6),transparent 68%);transition:opacity .5s}
+  .envelope.opened .glow{opacity:1}
+  .wax{transition:transform .22s ease,opacity .26s}
+  .wax.shake{animation:waxShake .3s ease-in-out 2}
+  @keyframes waxShake{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg) scale(1.05)}75%{transform:rotate(8deg) scale(1.05)}}
+  .wax.broken{transform:scale(.4);opacity:0}
+  .shards{position:absolute;left:50%;top:50%;width:0;height:0;z-index:6}
+  .shard{position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:2px;
+    background:linear-gradient(160deg,#cc4530,#6d120e);box-shadow:0 0 10px rgba(230,90,60,.55);
+    animation:shardFly .78s cubic-bezier(.2,.7,.4,1) forwards}
+  @keyframes shardFly{
+    from{transform:translate(0,0) rotate(0);opacity:1}
+    to{transform:translate(var(--tx),var(--ty)) rotate(var(--rot));opacity:0}
+  }
+
+  /* ================= 新增：名帖 / 分享 ================= */
+  .pf-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+  .pf-actions .btn{font-size:13.5px;padding:11px 8px;letter-spacing:.1em}
+  .share-text{text-align:left;font-size:13.5px;line-height:2;letter-spacing:.02em;color:rgba(240,223,190,.9);
+    padding:14px;margin:12px 0 16px;border:1px dashed rgba(217,176,99,.35);border-radius:2px;
+    background:rgba(255,240,215,.04);white-space:pre-wrap;word-break:break-word}
+
+  /* ===== 聊天 ===== */
+  #view-chat{overflow:hidden}
+  .chat-head-note{flex:0 0 auto;font-size:11px;letter-spacing:.08em;color:rgba(233,200,150,.42);
+    display:flex;align-items:center;gap:5px}
+  .chat-head-note i{width:4px;height:4px;border-radius:50%;background:#7cc08e;box-shadow:0 0 6px #7cc08e}
+  .chat-list{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+    padding:4px 2px 12px;display:flex;flex-direction:column;gap:14px}
+  .msg{display:flex;flex-direction:column;gap:5px;max-width:84%;align-self:flex-start}
+  .msg .m-who{display:flex;align-items:center;gap:6px;font-size:10.5px;letter-spacing:.08em;
+    color:rgba(233,200,150,.4)}
+  .msg .m-who .badge{font-size:9.5px;padding:1px 5px;letter-spacing:.1em}
+  .msg .bubble{padding:10px 14px;border-radius:3px;font-size:14px;line-height:1.75;letter-spacing:.02em;
+    background:rgba(255,240,215,.055);border:1px solid rgba(217,176,99,.18);
+    color:#f1e0c4;word-break:break-word;white-space:pre-wrap}
+  .msg.mine{align-self:flex-end;align-items:flex-end}
+  .msg.mine .bubble{background:linear-gradient(180deg,rgba(192,57,43,.55),rgba(140,28,19,.6));
+    border-color:rgba(217,176,99,.4);color:#fff4e0}
+  .msg .m-time{font-size:9.5px;line-height:1.4;letter-spacing:.06em;
+    color:rgba(233,200,150,.26);padding:0 2px}
+  .chat-empty{margin:auto;text-align:center;font-size:12.5px;line-height:2;letter-spacing:.1em;
+    color:rgba(233,200,150,.34)}
+  .chat-bar{flex:0 0 auto;display:flex;gap:9px;padding-top:12px;
+    border-top:1px solid rgba(217,176,99,.12)}
+  .chat-bar input{flex:1 1 auto;text-align:left;font-size:15px;padding:12px 14px}
+  .chat-bar .btn{flex:0 0 auto;padding:12px 18px}
+
+  /* ===== 左侧竖排祝福 ===== */
+  .side-wish{position:fixed;left:7px;top:50%;transform:translateY(-50%);z-index:2;
+    writing-mode:vertical-rl;text-orientation:upright;white-space:nowrap;
+    font-family:var(--serif);font-size:13.5px;letter-spacing:.44em;
+    color:rgba(233,200,150,.24);pointer-events:none;user-select:none;
+    opacity:0;animation:swIn 1.8s ease .6s forwards}
+  @keyframes swIn{to{opacity:1}}
+  @media (max-width:560px){
+    .side-wish{left:3px;font-size:11.5px;letter-spacing:.3em;color:rgba(233,200,150,.2)}
+  }
+
+  /* ===== 在线人数 ===== */
+  .online{margin:18px 0 0;display:flex;align-items:center;gap:7px;
+    font-size:11.5px;letter-spacing:.14em;color:rgba(233,200,150,.46)}
+  .online b{font-family:var(--num);font-weight:400;font-size:14px;color:#a9d6b0}
+  .online i{width:5px;height:5px;border-radius:50%;background:#7cc08e;
+    box-shadow:0 0 7px rgba(124,192,142,.9);animation:breathe 2.6s ease-in-out infinite}
+  @keyframes breathe{0%,100%{opacity:.3}50%{opacity:1}}
+  .online.hidden{display:none}
+
+  /* ===== 零点后的祝福 ===== */
+  .cd.gone{display:none}
+  .wish{display:none;text-align:center;padding:6px 0 2px}
+  .wish.on{display:block;animation:wishIn 1s ease both}
+  @keyframes wishIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .wish-big{margin:0;font-family:var(--serif);font-size:clamp(42px,14vw,80px);line-height:1.1;
+    letter-spacing:.12em;text-indent:.12em;color:var(--gold-lit);
+    text-shadow:0 0 26px rgba(247,230,191,.35),0 0 64px rgba(217,176,99,.22)}
+  .wish-year{margin:16px 0 0;font-size:11.5px;letter-spacing:.34em;text-indent:.34em;
+    color:rgba(233,200,150,.55)}
+  .wish-sub{margin:22px 0 0;font-size:13.5px;line-height:2.2;letter-spacing:.16em;
+    color:rgba(233,200,150,.8)}
+
+  /* ===== 签卡图片 ===== */
+  .card-shot{width:100%;max-width:330px;display:block;margin:0 auto;border-radius:2px;
+    box-shadow:0 14px 44px rgba(0,0,0,.6)}
+  .card-tip{margin:14px 0 16px;text-align:center;font-size:11.5px;letter-spacing:.1em;
+    color:rgba(233,200,150,.42)}
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  }
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="mode-badge" class="mode-badge" hidden></div>
+<div class="side-wish" id="side-wish" aria-hidden="true"></div>
+
+<div id="app">
+
+  <!-- ===== 视图：门厅 ===== -->
+  <section class="view on" id="view-gate">
+    <div class="gate-card">
+      <div class="seal">丁未</div>
+      <h1>候 春</h1>
+      <p class="sub">离丙午除夕，还有一程</p>
+      <input id="nick-input" maxlength="24" autocomplete="off" placeholder="给自己起个名字" />
+      <button class="btn primary block" id="btn-register">入 席</button>
+      <p class="tip" id="gate-tip"></p>
+      <a class="link" id="btn-show-restore">已有新年号 · 用恢复码找回</a>
+      <div class="restore hidden" id="restore-box">
+        <input id="restore-no" inputmode="numeric" maxlength="6" placeholder="新年号，如 0007" />
+        <input id="restore-code" maxlength="12" placeholder="8 位恢复码" style="text-transform:uppercase" />
+        <button class="btn" id="btn-restore">找 回</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 视图：主页 ===== -->
+  <section class="view" id="view-home">
+    <div class="topbar">
+      <div class="identity">
+        <span class="badge" id="home-no">0000</span>
+        <span class="nick" id="home-nick">—</span>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="btn-share">分享</button>
+        <button class="icon-btn" id="btn-card">我的号</button>
+      </div>
+    </div>
+
+    <div class="hero">
+      <p class="eyebrow">丁未羊年 · 正月初一</p>
+      <div class="cd" id="cd">
+        <div class="unit"><b id="cd-d">0</b><i>天</i></div>
+        <div class="unit"><b id="cd-h">00</b><i>时</i></div>
+        <div class="unit"><b id="cd-m">00</b><i>分</i></div>
+        <div class="unit"><b id="cd-s">00</b><i>秒</i></div>
+      </div>
+      <div class="wish" id="newyear-wish">
+        <p class="wish-big">新 年 好</p>
+        <p class="wish-sub">愿你岁岁平安，事事顺遂<br>想见的人都能见到，想成的事都能成</p>
+      </div>
+      <p class="hero-sub" id="hero-sub">距 2027 农历新年</p>
+      <p class="online hidden" id="online-line"><i></i>此刻 <b>0</b> 人在这里</p>
+      <p class="together" id="together"></p>
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" id="btn-write">写 留 言</button>
+      <div class="row2">
+        <button class="btn" id="btn-inbox">我的信箱<i class="dot hidden" id="inbox-dot"></i></button>
+        <button class="btn" id="btn-chat">聊 天</button>
+      </div>
+      <div class="row2">
+        <button class="btn" id="btn-wall">星光墙</button>
+        <button class="btn" id="btn-fortune">新年签</button>
+      </div>
+      <button class="btn block" id="btn-games" style="margin-top:11px">小 游 戏</button>
+    </div>
+  </section>
+
+  <!-- ===== 视图：聊天 ===== -->
+  <section class="view" id="view-chat">
+    <div class="page-head">
+      <button class="back" data-back>← 返回</button>
+      <div class="page-title">聊 天</div>
+      <span class="chat-head-note" id="chat-online"><i></i><b id="chat-online-n">0</b> 人在线</span>
+    </div>
+    <div class="chat-list" id="chat-list"></div>
+    <div class="chat-bar">
+      <input id="chat-input" maxlength="200" autocomplete="off" placeholder="说点什么…" />
+      <button class="btn primary" id="btn-chat-send">发 送</button>
+    </div>
+  </section>
+
+  <!-- ===== 视图：写信 ===== -->
+  <section class="view" id="view-write">
+    <div class="page-head">
+      <button class="back" data-back>← 返回</button>
+      <div class="page-title">投 书</div>
+      <span style="width:44px"></span>
+    </div>
+    <div class="page-body">
+      <div class="field">
+        <span class="label">收件人新年号</span>
+        <div class="to-wrap">
+          <input id="to-no" inputmode="numeric" maxlength="6" placeholder="0000" />
+        </div>
+        <div class="to-name" id="to-name"></div>
+      </div>
+      <div class="field">
+        <span class="label">想说的话</span>
+        <textarea id="msg-body" maxlength="300" placeholder="写在除夕之前，等正月初一他才拆得开。"></textarea>
+        <div class="counter" id="counter">0 / 300</div>
+      </div>
+      <button class="btn primary block" id="btn-send">封 好 · 寄 出</button>
+      <p class="tip" id="write-tip"></p>
+    </div>
+  </section>
+
+  <!-- ===== 视图：收信 ===== -->
+  <section class="view" id="view-inbox">
+    <div class="page-head">
+      <button class="back" data-back>← 返回</button>
+      <div class="page-title">我 的 信 箱</div>
+      <span style="width:44px"></span>
+    </div>
+    <div class="page-body" id="inbox-body"></div>
+  </section>
+
+  <!-- ===== 视图：星光墙 ===== -->
+  <section class="view" id="view-wall">
+    <div class="page-head">
+      <button class="back" data-back>← 返回</button>
+      <div class="page-title">星 光 墙</div>
+      <span style="width:44px"></span>
+    </div>
+    <div class="page-body">
+      <div class="wall" id="wall"></div>
+      <p class="wall-count" id="wall-count"></p>
+      <button class="wall-shuffle hidden" id="wall-shuffle">换 一 片 星 空</button>
+    </div>
+  </section>
+
+  <!-- ===== 视图：新年签 ===== -->
+  <section class="view" id="view-fortune">
+    <div class="page-head">
+      <button class="back" data-back>← 返回</button>
+      <div class="page-title">新 年 签</div>
+      <span style="width:44px"></span>
+    </div>
+    <div class="page-body" id="fortune-body"></div>
+  </section>
+
+  <!-- ===== 视图：小游戏 ===== -->
+  <section class="view" id="view-games">
+    <div class="page-head">
+      <button class="back" data-back>← 返回</button>
+      <div class="page-title">小 游 戏</div>
+      <span style="width:44px"></span>
+    </div>
+    <div class="page-body">
+      <button class="game-card" id="card-fw">
+        <span class="gc-title">放 烟 花</span>
+        <span class="gc-desc">每天一朵，点亮这片夜空</span>
+        <span class="gc-state" id="gc-fw">今天还能放一朵</span>
+      </button>
+      <button class="game-card" id="card-nian">
+        <span class="gc-title">打 年 兽</span>
+        <span class="gc-desc">三十秒，看谁手快</span>
+        <span class="gc-state" id="gc-nian">还没打过</span>
+      </button>
+      <p class="games-note"><b>烟花</b> 每天一朵，过了零点才重开<br><b>打年兽</b> 不限次数，榜上只记你最高的一局</p>
+    </div>
+  </section>
+
+  <!-- ===== 视图：烟花墙 ===== -->
+  <section class="view" id="view-fw">
+    <div class="page-head">
+      <button class="back" data-back>← 返回</button>
+      <div class="page-title">放 烟 花</div>
+      <span style="width:44px"></span>
+    </div>
+    <div class="page-body">
+      <div class="fw-sky" id="fw-sky"></div>
+      <p class="fw-hud" id="fw-hud"></p>
+      <button class="btn primary block" id="btn-fw-send">放 一 朵</button>
+      <p class="tip" id="fw-tip"></p>
+      <div class="board-head">放 得 最 多</div>
+      <div class="board" id="fw-board"></div>
+    </div>
+  </section>
+
+  <!-- ===== 视图：打年兽 ===== -->
+  <section class="view" id="view-nian">
+    <div class="page-head">
+      <button class="back" data-back>← 返回</button>
+      <div class="page-title">打 年 兽</div>
+      <span style="width:44px"></span>
+    </div>
+    <div class="page-body">
+      <div class="nian-hud">
+        <div>时间<b id="nian-time">30</b></div>
+        <div>得分<b id="nian-score">0</b></div>
+      </div>
+      <div class="nian-field" id="nian-field">
+        <div class="hole" data-i="0"><div class="beast"><i class="bd"></i><i class="horn l"></i><i class="horn r"></i><i class="brow l"></i><i class="brow r"></i><i class="eye l"></i><i class="eye r"></i><i class="fang"></i></div></div>
+        <div class="hole" data-i="1"><div class="beast"><i class="bd"></i><i class="horn l"></i><i class="horn r"></i><i class="brow l"></i><i class="brow r"></i><i class="eye l"></i><i class="eye r"></i><i class="fang"></i></div></div>
+        <div class="hole" data-i="2"><div class="beast"><i class="bd"></i><i class="horn l"></i><i class="horn r"></i><i class="brow l"></i><i class="brow r"></i><i class="eye l"></i><i class="eye r"></i><i class="fang"></i></div></div>
+      </div>
+      <p class="nian-tip" id="nian-tip">看准了再点，点空要扣分</p>
+      <button class="btn primary block" id="btn-nian-start">开 始</button>
+      <div class="board-head">年 兽 榜</div>
+      <div class="board" id="nian-board"></div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ===== 弹层：我的新年号 ===== -->
+<div class="modal hidden" id="modal">
+  <div class="card">
+    <h3>你 的 新 年 号</h3>
+    <div class="big-no" id="card-no">0000</div>
+    <div class="who" id="card-nick">—</div>
+    <div class="code-box" id="card-code">--------</div>
+    <p class="note">恢复码只用于换手机、清缓存后找回这个号。<br>截图存下来，别丢了。</p>
+    <button class="btn block" id="btn-copy-code">复制恢复码</button>
+    <button class="btn block" id="btn-close-modal">知道 了</button>
+  </div>
+</div>
+
+<!-- ===== 弹层：名帖 ===== -->
+<div class="modal hidden" id="modal-profile">
+  <div class="card">
+    <h3>名 帖</h3>
+    <div class="big-no" id="pf-no">0000</div>
+    <div class="who" id="pf-nick">—</div>
+    <div class="pf-actions">
+      <button class="btn" id="btn-pf-copy">复制号码</button>
+      <button class="btn primary" id="btn-pf-write">写信给他</button>
+    </div>
+    <button class="btn block" id="btn-pf-close">关 闭</button>
+  </div>
+</div>
+
+<!-- ===== 弹层：分享 ===== -->
+<div class="modal hidden" id="modal-card">
+  <div class="card">
+    <h3>新 年 签</h3>
+    <img id="card-img" class="card-shot" alt="新年签卡片" />
+    <p class="card-tip">手机上长按图片即可保存</p>
+    <button class="btn primary block" id="btn-card-share">分 享 这 张 签</button>
+    <a class="btn block" id="btn-card-save" download="新年签.png" style="margin-top:10px">下 载 图 片</a>
+    <button class="btn block" id="btn-card-native" style="margin-top:10px">用 系 统 分 享</button>
+    <button class="btn block" id="btn-card-close" style="margin-top:10px">关 闭</button>
+  </div>
+</div>
+
+<div class="modal hidden" id="modal-share">
+  <div class="card">
+    <h3>喊 同 学 来</h3>
+    <div class="share-text" id="share-text"></div>
+    <button class="btn primary block" id="btn-share-copy">复制这段话</button>
+    <button class="btn block" id="btn-share-native">用系统分享</button>
+    <button class="btn block" id="btn-share-close">关 闭</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ================= 常量 ================= */
+  // 2027-02-06 00:00:00 UTC+8（农历正月初一）
+  var OPEN_AT = 1801843200000;
+  var TOKEN_KEY = "xn_token";
+  var params = new URLSearchParams(location.search);
+
+  /* ================= 状态 ================= */
+  var S = {
+    mode: "cloud",
+    user: null,
+    code: "",
+    offset: 0,
+    openAt: OPEN_AT,
+    locked: true,
+    pending: 0,
+    unlockedShown: false,
+    unsealed: false,
+    fortune: null,
+    totalUsers: 0,
+    view: "gate"
+  };
+
+  /* ================= 小工具 ================= */
+  function $(id) { return document.getElementById(id); }
+  function pad4(n) { return String(n).padStart(4, "0"); }
+  function pad2(n) { return String(n).padStart(2, "0"); }
+  function nowMs() { return Date.now() + S.offset; }
+  function esc(s) { return String(s == null ? "" : s); }
+
+  var toastTimer;
+  function toast(msg) {
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove("on"); }, 2400);
+  }
+
+  function deviceToken() {
+    var t = localStorage.getItem(TOKEN_KEY);
+    if (!t) {
+      t = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2));
+      localStorage.setItem(TOKEN_KEY, t);
+    }
+    return t;
+  }
+
+  function fmtTime(sec) {
+    var d = new Date(sec * 1000);
+    var p = function (n) { return String(n).padStart(2, "0"); };
+    return (d.getMonth() + 1) + "月" + d.getDate() + "日 " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+
+  /* ================= 云端接口 ================= */
+  async function cloudApi(path, opts) {
+    opts = opts || {};
+    var res = await fetch("/api" + path, {
+      method: opts.method || "GET",
+      headers: {
+        "content-type": "application/json",
+        "x-device-token": deviceToken()
+      },
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    });
+    var data = await res.json().catch(function () { return {}; });
+    if (!res.ok) {
+      var e = new Error((data && (data.error || data.message)) || ("请求失败 " + res.status));
+      e.code = data && data.error;
+      e.status = res.status;
+      throw e;
+    }
+    return data;
+  }
+
+  /* ================= 本地模拟（双击打开 / 预览） ================= */
+  var MOCK_OPEN = params.has("fast") ? Date.now() + 8000 : OPEN_AT;
+
+  var store = {
+    read: function (k, d) {
+      try {
+        var v = localStorage.getItem(k);
+        return v == null ? d : JSON.parse(v);
+      } catch (e) { return d; }
+    },
+    write: function (k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+  };
+
+  function mockFail(msg, status) {
+    var e = new Error(msg);
+    e.status = status || 400;
+    throw e;
+  }
+
+  async function mockApi(path, opts) {
+    opts = opts || {};
+    await new Promise(function (r) { setTimeout(r, 140); }); // 假装有网络
+    var qs = new URLSearchParams(path.indexOf("?") >= 0 ? path.split("?")[1] : "");
+    var q = path.split("?")[0];
+    var users = store.read("xn_m_users", []);
+    var msgs = store.read("xn_m_msgs", []);
+    var tk = deviceToken();
+    var byToken = function () {
+      for (var i = 0; i < users.length; i++) if (users[i].token === tk) return users[i];
+      return null;
+    };
+    var byNo = function (no) {
+      for (var i = 0; i < users.length; i++) if (users[i].no === no) return users[i];
+      return null;
+    };
+    var save = function () {
+      store.write("xn_m_users", users);
+      store.write("xn_m_msgs", msgs);
+    };
+
+    if (q === "/time") return { now: Date.now(), openAt: MOCK_OPEN };
+
+    if (q.indexOf("/chat") === 0) {
+      var cu = byToken();
+      var cMethod = opts.method || "GET";
+      if (cMethod === "POST") {
+        if (!cu) mockFail("请先入席", 401);
+        var cb = String((opts.body || {}).body || "").trim();
+        if (!cb) mockFail("说点什么吧", 400);
+        var all = store.read("xn_m_chat", []);
+        all.push({
+          id: (all.length ? all[all.length - 1].id : 0) + 1,
+          no: cu.no,
+          nickname: cu.nickname,
+          body: cb.slice(0, 200),
+          created_at: Math.floor(Date.now() / 1000)
+        });
+        store.write("xn_m_chat", all);
+        return { ok: true };
+      }
+      var cAfter = Number(qs.get("after") || 0);
+      var cAll = store.read("xn_m_chat", []);
+      var cMsgs = cAfter ? cAll.filter(function (m) { return m.id > cAfter; }) : cAll.slice(-50);
+      return { messages: cMsgs };
+    }
+
+    if (q === "/ping") {
+      var pu = byToken();
+      if (!pu) return { online: 0 };
+      var pres = store.read("xn_m_pres", {});
+      pres[pu.no] = Date.now();
+      store.write("xn_m_pres", pres);
+      var pcnt = 0;
+      Object.keys(pres).forEach(function (k) {
+        if (Date.now() - pres[k] < 90000) pcnt++;
+      });
+      return { online: pcnt };
+    }
+
+    if (q === "/me") {
+      var me = byToken();
+      if (!me) mockFail("未注册", 401);
+      return { user: { no: me.no, nickname: me.nickname }, recoverCode: me.code };
+    }
+
+    if (q === "/register") {
+      var exist = byToken();
+      if (exist) return { user: { no: exist.no, nickname: exist.nickname }, recoverCode: exist.code };
+      var nickname = String((opts.body || {}).nickname || "").trim().slice(0, 12);
+      if (nickname.length < 2) mockFail("昵称至少 2 个字");
+      for (var i = 0; i < users.length; i++) {
+        if (users[i].nickname.toLowerCase() === nickname.toLowerCase()) mockFail("该昵称已存在，换一个吧", 409);
+      }
+      var no = users.length ? Math.max.apply(null, users.map(function (u) { return u.no; })) + 1 : 1;
+      var code = "ABCDEFGH".split("").sort(function () { return Math.random() - 0.5; }).join("").slice(0, 8);
+      users.push({ no: no, nickname: nickname, token: tk, code: code });
+      save();
+      return { user: { no: no, nickname: nickname }, recoverCode: code };
+    }
+
+    if (q === "/restore") {
+      if (byToken()) mockFail("这台设备已经绑定了新年号");
+      var target = byNo(Number((opts.body || {}).no));
+      if (!target || target.code !== String((opts.body || {}).code || "").toUpperCase()) {
+        mockFail("新年号或恢复码不对", 401);
+      }
+      target.token = tk;
+      save();
+      return { user: { no: target.no, nickname: target.nickname }, recoverCode: target.code };
+    }
+
+    if (q === "/lookup") {
+      var u = byNo(Number(qs.get("no")));
+      if (!u) mockFail("没有这个新年号", 404);
+      return { user: { no: u.no, nickname: u.nickname } };
+    }
+
+    if (q === "/messages" && (opts.method || "GET") === "POST") {
+      var from = byToken();
+      if (!from) mockFail("请先入席", 401);
+      var b = opts.body || {};
+      var toNo = Number(b.toNo);
+      if (!toNo) mockFail("新年号格式不对");
+      if (toNo === from.no) mockFail("不能给自己写信");
+      var to = byNo(toNo);
+      if (!to) mockFail("没有这个新年号", 404);
+      var text = String(b.body || "").trim();
+      if (!text) mockFail("写点什么吧");
+      if (Array.from(text).length > 300) mockFail("留言最多 300 字");
+      msgs.push({ id: msgs.length + 1, from_no: from.no, from_nick: from.nickname, to_no: toNo,
+        body: text, created_at: Math.floor(Date.now() / 1000) });
+      save();
+      return { ok: true, to: { no: to.no, nickname: to.nickname } };
+    }
+
+    if (q === "/messages") {
+      var user = byToken();
+      if (!user) mockFail("请先入席", 401);
+      var mine = msgs.filter(function (m) { return m.to_no === user.no; });
+      if (Date.now() < MOCK_OPEN) {
+        return { locked: true, openAt: MOCK_OPEN, count: mine.length };
+      }
+      mine.sort(function (a, b) { return b.created_at - a.created_at; });
+      return { locked: false, openAt: MOCK_OPEN, count: mine.length, messages: mine };
+    }
+
+    if (q === "/stats") {
+      var list = users.slice().sort(function (a, b) { return a.no - b.no; }).slice(-240);
+      return {
+        users: users.length,
+        letters: msgs.length,
+        stars: list.map(function (u) { return { no: u.no, nickname: u.nickname }; })
+      };
+    }
+
+    if (q === "/fortune") {
+      var fu = byToken();
+      if (!fu) mockFail("请先入席", 401);
+      var fday0 = new Date();
+      var fdayKey = fday0.getFullYear() + "-" + (fday0.getMonth() + 1) + "-" + fday0.getDate();
+      var allDraws = store.read("xn_m_draws", {});
+      var dkey = fu.no + "@" + fdayKey;
+      var dNew = false;
+      if (!allDraws[dkey]) {
+        var hh = 2166136261;
+        for (var ci = 0; ci < dkey.length; ci++) {
+          hh ^= dkey.charCodeAt(ci);
+          hh = Math.imul(hh, 16777619);
+        }
+        allDraws[dkey] = (Math.abs(hh) % 64) + 1;
+        dNew = true;
+        store.write("xn_m_draws", allDraws);
+      }
+      var nx = new Date(fday0.getFullYear(), fday0.getMonth(), fday0.getDate() + 1, 0, 0, 0, 0);
+      return { day: fdayKey, signId: allDraws[dkey], isNew: dNew, nextAt: nx.getTime(), total: Object.keys(allDraws).length };
+    }
+
+    if (q === "/fireworks" && (opts.method || "GET") === "POST") {
+      var fwu = byToken();
+      if (!fwu) mockFail("请先入席", 401);
+      var fwd = new Date();
+      var fwDay = fwd.getFullYear() + "-" + (fwd.getMonth() + 1) + "-" + fwd.getDate();
+      var fwAll = store.read("xn_m_fw", []);
+      for (var fi = 0; fi < fwAll.length; fi++) {
+        if (fwAll[fi].user_no === fwu.no && fwAll[fi].day === fwDay) mockFail("今天已经放过了，明天再来", 409);
+      }
+      fwAll.push({ user_no: fwu.no, day: fwDay, at: Date.now() });
+      store.write("xn_m_fw", fwAll);
+      return { ok: true, day: fwDay };
+    }
+
+    if (q === "/fireworks") {
+      var fme = byToken();
+      var fwList = store.read("xn_m_fw", []);
+      var fwd2 = new Date();
+      var fwToday = fwd2.getFullYear() + "-" + (fwd2.getMonth() + 1) + "-" + fwd2.getDate();
+      var fwAgg = {};
+      fwList.forEach(function (f) { fwAgg[f.user_no] = (fwAgg[f.user_no] || 0) + 1; });
+      var fwBoard = Object.keys(fwAgg).map(function (k) {
+        var uu = byNo(Number(k));
+        return { no: Number(k), nickname: uu ? uu.nickname : "—", count: fwAgg[k] };
+      }).sort(function (a, b) { return b.count - a.count; });
+      var myFw = fme ? (fwAgg[fme.no] || 0) : 0;
+      var doneToday = fme ? fwList.some(function (f) { return f.user_no === fme.no && f.day === fwToday; }) : false;
+      return {
+        total: fwList.length,
+        people: Object.keys(fwAgg).length,
+        board: fwBoard,
+        mine: {
+          count: myFw,
+          todayDone: doneToday,
+          rank: myFw > 0 ? fwBoard.filter(function (b) { return b.count > myFw; }).length + 1 : 0
+        }
+      };
+    }
+
+    if (q === "/scores" && (opts.method || "GET") === "POST") {
+      var scu = byToken();
+      if (!scu) mockFail("请先入席", 401);
+      var scBody = opts.body || {};
+      var scVal = Number(scBody.score);
+      if (!(scVal >= 0 && scVal <= 96)) mockFail("这一局的分数不对，不入榜");
+      var scAll = store.read("xn_m_scores", []);
+      scAll.push({ user_no: scu.no, game: "nian", score: scVal, at: Date.now() });
+      store.write("xn_m_scores", scAll);
+      var scMine = 0;
+      scAll.forEach(function (x) {
+        if (x.user_no === scu.no && x.game === "nian" && x.score > scMine) scMine = x.score;
+      });
+      var betterSet = {};
+      scAll.forEach(function (x) {
+        if (x.game === "nian" && x.score > scMine) betterSet[x.user_no] = 1;
+      });
+      return { ok: true, best: scMine, rank: Object.keys(betterSet).length + 1 };
+    }
+
+    if (q === "/scores") {
+      var sme = byToken();
+      var scList = store.read("xn_m_scores", []);
+      var bestMap = {};
+      scList.forEach(function (x) {
+        if (x.game !== "nian") return;
+        if (!bestMap[x.user_no] || x.score > bestMap[x.user_no]) bestMap[x.user_no] = x.score;
+      });
+      var scBoard = Object.keys(bestMap).map(function (k) {
+        var u4 = byNo(Number(k));
+        return { no: Number(k), nickname: u4 ? u4.nickname : "—", score: bestMap[k] };
+      }).sort(function (a, b) { return b.score - a.score; });
+      var mySc = sme ? (bestMap[sme.no] || 0) : 0;
+      return {
+        board: scBoard,
+        mine: {
+          best: mySc,
+          plays: 0,
+          rank: mySc > 0 ? scBoard.filter(function (b) { return b.score > mySc; }).length + 1 : 0
+        }
+      };
+    }
+
+    mockFail("接口不存在", 404);
+  }
+
+  function api(path, opts) {
+    return S.mode === "mock" ? mockApi(path, opts) : cloudApi(path, opts);
+  }
+
+  /* ================= 启动 ================= */
+  async function boot() {
+    drawSky();
+    try {
+      var t = await cloudApi("/time");
+      if (!t || typeof t.now !== "number") throw new Error("bad time");
+      S.mode = "cloud";
+      S.offset = t.now - Date.now();
+      S.openAt = t.openAt || OPEN_AT;
+    } catch (e) {
+      S.mode = "mock";
+      S.offset = 0;
+      S.openAt = MOCK_OPEN;
+      var badge = $("mode-badge");
+      badge.textContent = "演示模式 · 数据只存本机";
+      badge.hidden = false;
+    }
+
+    try {
+      var me = await api("/me");
+      S.user = me.user;
+      S.code = me.recoverCode || "";
+    } catch (e) {
+      S.user = null;
+    }
+
+    if (S.user) enterHome();
+    else showGate();
+  }
+
+  function showGate() {
+    setView("gate");
+    setTimeout(function () { $("nick-input").focus(); }, 300);
+  }
+
+  async function enterHome() {
+    $("home-no").textContent = pad4(S.user.no);
+    $("home-nick").textContent = S.user.nickname;
+    setView("home");
+    tick();
+    refreshInboxMeta();
+    loadStats();
+    startPresence();
+  }
+
+  function setView(name) {
+    S.view = name;
+    if (name !== "chat" && chatTimer) { clearInterval(chatTimer); chatTimer = null; }
+    var views = document.querySelectorAll(".view");
+    for (var i = 0; i < views.length; i++) {
+      views[i].classList.toggle("on", views[i].id === "view-" + name);
+    }
+    var scrollers = document.querySelectorAll(".view.on");
+    if (scrollers[0]) scrollers[0].scrollTop = 0;
+  }
+
+  /* ================= 倒计时 ================= */
+  var lastSec = -1;
+  function tick() {
+    var left = Math.max(0, S.openAt - nowMs());
+    var d = Math.floor(left / 86400000);
+    var h = Math.floor(left / 3600000) % 24;
+    var m = Math.floor(left / 60000) % 60;
+    var s = Math.floor(left / 1000) % 60;
+    var el;
+    if ((el = $("cd-d"))) el.textContent = d;
+    if ((el = $("cd-h"))) el.textContent = pad2(h);
+    if ((el = $("cd-m"))) el.textContent = pad2(m);
+    if ((el = $("cd-s"))) el.textContent = pad2(s);
+
+    // 秒数换一下，数字轻轻跳一下，倒计时才像在跑
+    if (s !== lastSec) {
+      lastSec = s;
+      var se = $("cd-s");
+      if (se) {
+        se.classList.remove("tick");
+        void se.offsetWidth;
+        se.classList.add("tick");
+      }
+    }
+
+    if (left <= 0 && !S.unlockedShown) {
+      S.unlockedShown = true;
+      // 正开着页面跨过零点才放烟花；早已过了初一（刷新进来的）就安静换样子
+      var justNow = S.openAt && (nowMs() - S.openAt) < 60000;
+      onUnlocked(!justNow);
+    }
+  }
+  setInterval(tick, 200);
+
+  function onUnlocked(silent) {
+    var cd = $("cd");
+    if (cd) cd.classList.add("gone");
+    var wish = $("newyear-wish");
+    if (wish) wish.classList.add("on");
+    var sub = $("hero-sub");
+    if (sub) sub.style.display = "none";
+    var together = $("together");
+    if (together) together.textContent = "信箱已启封 · 去收信吧";
+    refreshInboxMeta();
+    if (S.user) loadStats();
+    if (silent) return;
+    celebrate();
+    toast("正月初一了，你的信箱开了");
+  }
+
+  /* ================= 左侧竖排祝福 ================= */
+  var SIDE_WISHES = [
+    "岁岁常欢愉", "万事皆胜意", "平安喜乐", "长乐未央",
+    "人间有味", "旧疾当愈", "灯火可亲", "所愿皆成",
+    "吉庆有余", "春祺夏安", "食甘眠安", "诸事顺遂",
+    "新岁清平", "一年好景"
+  ];
+  function rollSideWish() {
+    var el = $("side-wish");
+    if (!el) return;
+    el.textContent = SIDE_WISHES[Math.floor(Math.random() * SIDE_WISHES.length)];
+  }
+
+  /* ================= 在线人数 ================= */
+  var presenceTimer = null, presenceWired = false;
+  function startPresence() {
+    if (!S.user) return;
+    if (!presenceWired) {
+      presenceWired = true;
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) {
+          if (presenceTimer) { clearInterval(presenceTimer); presenceTimer = null; }
+        } else if (S.user) {
+          pingPresence();
+          if (!presenceTimer) presenceTimer = setInterval(pingPresence, 45000);
+        }
+      });
+    }
+    pingPresence();
+    if (presenceTimer) clearInterval(presenceTimer);
+    presenceTimer = setInterval(pingPresence, 45000);
+  }
+  function pingPresence() {
+    api("/ping", { method: "POST" }).then(function (r) {
+      var line = $("online-line");
+      if (!line || !r || typeof r.online !== "number") return;
+      line.classList.remove("hidden");
+      line.querySelector("b").textContent = r.online;
+    }).catch(function () {});
+  }
+
+  /* ================= 星空背景 ================= */
+  function drawSky() {
+    var c = $("sky");
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    function size() {
+      c.width = Math.floor(innerWidth * dpr);
+      c.height = Math.floor(innerHeight * dpr);
+      c.style.width = innerWidth + "px";
+      c.style.height = innerHeight + "px";
+    }
+    size();
+    var ctx = c.getContext("2d");
+    var stars = [];
+    for (var i = 0; i < 130; i++) {
+      stars.push({
+        x: Math.random() * c.width,
+        y: Math.random() * c.height * 0.85,
+        r: Math.random() * 1.3 + 0.25,
+        a: Math.random() * 0.5 + 0.15,
+        sp: Math.random() * 0.012 + 0.004,
+        ph: Math.random() * Math.PI * 2
+      });
+    }
+    var t0 = performance.now();
+
+    // 金尘：极慢下落 + 左右微摆，只在眼角余光里晃，不抢数字
+    var dust = [];
+    var dustN = innerWidth < 640 ? 30 : 56;
+    for (var j = 0; j < dustN; j++) {
+      dust.push({
+        x: Math.random() * c.width,
+        y: Math.random() * c.height,
+        r: (Math.random() * 0.85 + 0.55) * dpr,
+        sp: (Math.random() * 0.3 + 0.14) * dpr * 0.5,
+        amp: (Math.random() * 16 + 7) * dpr,
+        ph: Math.random() * Math.PI * 2,
+        a: Math.random() * 0.2 + 0.1
+      });
+    }
+
+    function loop(t) {
+      var el = (t - t0) / 1000;
+      ctx.clearRect(0, 0, c.width, c.height);
+      for (var i = 0; i < stars.length; i++) {
+        var st = stars[i];
+        var a = st.a * (0.55 + 0.45 * Math.sin(el * 1.6 + st.ph));
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, st.r * dpr, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255,231,190," + a.toFixed(3) + ")";
+        ctx.fill();
+      }
+      for (var k = 0; k < dust.length; k++) {
+        var du = dust[k];
+        du.y += du.sp;
+        if (du.y > c.height + 8) { du.y = -8; du.x = Math.random() * c.width; }
+        var dx = du.x + Math.sin(el * 0.5 + du.ph) * du.amp;
+        ctx.beginPath();
+        ctx.arc(dx, du.y, du.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(237,196,126," + (du.a * (0.7 + 0.3 * Math.sin(el + du.ph))).toFixed(3) + ")";
+        ctx.fill();
+      }
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+    addEventListener("resize", function () { size(); });
+  }
+
+  /* ================= 烟花 ================= */
+  var fxParts = [], fxRunning = false;
+  function celebrate() {
+    var c = $("fx");
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    c.width = Math.floor(innerWidth * dpr);
+    c.height = Math.floor(innerHeight * dpr);
+    c.style.width = innerWidth + "px";
+    c.style.height = innerHeight + "px";
+    var ctx = c.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    function burst(x, y) {
+      var hue = Math.random() < 0.55 ? 40 : 8;
+      var n = 56;
+      for (var i = 0; i < n; i++) {
+        var a = (Math.PI * 2 * i) / n + Math.random() * 0.12;
+        var sp = Math.random() * 2.4 + 1.1;
+        fxParts.push({
+          x: x, y: y,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp,
+          life: 1,
+          decay: 0.008 + Math.random() * 0.008,
+          hue: hue + (Math.random() * 18 - 9)
+        });
+      }
+    }
+
+    var shots = [[0.5, 0.32], [0.24, 0.42], [0.76, 0.4], [0.4, 0.22], [0.62, 0.26], [0.5, 0.5]];
+    var idx = 0, shooting = true;
+    var shooter = setInterval(function () {
+      if (idx >= shots.length) { clearInterval(shooter); shooting = false; return; }
+      burst(innerWidth * shots[idx][0], innerHeight * shots[idx][1]);
+      idx++;
+    }, 420);
+    burst(innerWidth * shots[0][0], innerHeight * shots[0][1]);
+    burst(innerWidth * shots[1][0], innerHeight * shots[1][1]);
+    idx = 2;
+
+    if (fxRunning) return;
+    fxRunning = true;
+    var last = performance.now();
+    function loop(t) {
+      var dt = Math.min((t - last) / 16.67, 3);
+      last = t;
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.fillStyle = "rgba(0,0,0,0.2)";
+      ctx.fillRect(0, 0, innerWidth, innerHeight);
+      ctx.globalCompositeOperation = "lighter";
+      for (var i = fxParts.length - 1; i >= 0; i--) {
+        var p = fxParts[i];
+        var ox = p.x, oy = p.y;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 0.035 * dt;
+        p.vx *= 0.985;
+        p.vy *= 0.985;
+        p.life -= p.decay * dt;
+        if (p.life <= 0) { fxParts.splice(i, 1); continue; }
+        ctx.beginPath();
+        ctx.moveTo(ox, oy);
+        ctx.lineTo(p.x, p.y);
+        ctx.strokeStyle = "hsla(" + p.hue + ",95%," + (62 + p.life * 20) + "%," + p.life.toFixed(3) + ")";
+        ctx.lineWidth = 1.5 * p.life + 0.4;
+        ctx.lineCap = "round";
+        ctx.stroke();
+      }
+      if (fxParts.length > 0 || shooting) {
+        requestAnimationFrame(loop);
+      } else {
+        ctx.clearRect(0, 0, innerWidth, innerHeight);
+        fxRunning = false;
+      }
+    }
+    requestAnimationFrame(loop);
+  }
+
+  /* ================= 注册 / 找回 ================= */
+  async function doRegister() {
+    var v = $("nick-input").value.trim();
+    var tip = $("gate-tip");
+    tip.className = "tip";
+    if (v.length < 2) { tip.textContent = "名字至少 2 个字"; return; }
+    if (/^\d+$/.test(v)) { tip.textContent = "名字不能是纯数字"; return; }
+    $("btn-register").disabled = true;
+    try {
+      var r = await api("/register", { method: "POST", body: { nickname: v } });
+      S.user = r.user;
+      S.code = r.recoverCode || "";
+      showCard(true);
+      setTimeout(function () { enterHome(); }, 60);
+    } catch (e) {
+      tip.textContent = e.code === "nickname_taken" ? "该昵称已存在，换一个吧" : (e.message || "入席失败，再试一次");
+    } finally {
+      $("btn-register").disabled = false;
+    }
+  }
+
+  async function doRestore() {
+    var no = parseInt($("restore-no").value.replace(/\D/g, ""), 10);
+    var code = $("restore-code").value.trim().toUpperCase();
+    var tip = $("gate-tip");
+    tip.className = "tip";
+    if (!no) { tip.textContent = "填一下你的新年号"; return; }
+    if (code.length < 6) { tip.textContent = "恢复码不对"; return; }
+    try {
+      var r = await api("/restore", { method: "POST", body: { no: no, code: code } });
+      S.user = r.user;
+      S.code = r.recoverCode || code;
+      tip.className = "tip ok";
+      tip.textContent = "找回来了：" + pad4(r.user.no);
+      enterHome();
+    } catch (e) {
+      tip.textContent = e.message || "找回失败";
+    }
+  }
+
+  /* ================= 新年号卡 ================= */
+  function showCard(isNew) {
+    $("card-no").textContent = pad4(S.user.no);
+    $("card-nick").textContent = S.user.nickname;
+    $("card-code").textContent = S.code || "--------";
+    $("modal").classList.remove("hidden");
+  }
+
+  /* ================= 写信 ================= */
+  var lookupTimer = null;
+  function onToInput() {
+    var raw = $("to-no").value.replace(/\D/g, "").slice(0, 6);
+    $("to-no").value = raw;
+    var nameEl = $("to-name");
+    nameEl.className = "to-name";
+    if (!raw) { nameEl.textContent = ""; return; }
+    clearTimeout(lookupTimer);
+    lookupTimer = setTimeout(async function () {
+      try {
+        var r = await api("/lookup?no=" + Number(raw));
+        nameEl.textContent = "收件人：" + r.user.nickname + " · " + pad4(r.user.no);
+      } catch (e) {
+        nameEl.className = "to-name bad";
+        nameEl.textContent = "没有这个新年号";
+      }
+    }, 260);
+  }
+
+  async function doSend() {
+    var no = parseInt($("to-no").value, 10);
+    var body = $("msg-body").value.trim();
+    var tip = $("write-tip");
+    tip.className = "tip";
+    if (!no) { tip.textContent = "填一下对方的收件编号"; return; }
+    if (!body) { tip.textContent = "写点什么吧"; return; }
+    var btn = $("btn-send");
+    btn.disabled = true;
+    try {
+      var r = await api("/messages", { method: "POST", body: { toNo: no, body: body } });
+      tip.className = "tip ok";
+      tip.textContent = "已封好，寄给 " + pad4(r.to.no) + " 了";
+      $("msg-body").value = "";
+      updateCounter();
+      toast("信已寄出，正月初一启封");
+    } catch (e) {
+      tip.textContent = e.message || "寄送失败";
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function updateCounter() {
+    var n = Array.from($("msg-body").value).length;
+    var c = $("counter");
+    c.textContent = n + " / 300";
+    c.classList.toggle("warn", n > 270);
+  }
+
+  /* ================= 收信 ================= */
+  async function refreshInboxMeta() {
+    if (!S.user) return;
+    try {
+      var r = await api("/messages");
+      S.locked = !!r.locked;
+      S.pending = r.count || 0;
+      var dot = $("inbox-dot");
+      dot.classList.toggle("hidden", !(S.locked && S.pending > 0));
+      renderTagline();
+    } catch (e) { /* 忽略 */ }
+  }
+
+  // 主页那句小字：优先报未拆信件，其次报同候人数
+  function renderTagline() {
+    var el = $("together");
+    if (!el) return;
+    if (S.unlockedShown) { el.textContent = "信箱已启封 · 去收信吧"; return; }
+    if (S.locked && S.pending > 0) {
+      el.textContent = "有 " + S.pending + " 封信在等你 · 正月初一启封";
+      return;
+    }
+    el.textContent = S.totalUsers > 1 ? "共 " + S.totalUsers + " 人入席 · 一起候春" : "";
+  }
+
+  function remainText() {
+    var left = Math.max(0, S.openAt - nowMs());
+    var d = Math.floor(left / 86400000);
+    var h = Math.floor(left / 3600000) % 24;
+    if (d > 0) return "还有 " + d + " 天 " + h + " 小时";
+    return "还有 " + h + " 小时";
+  }
+
+  async function openInbox() {
+    setView("inbox");
+    var box = $("inbox-body");
+    box.innerHTML = "";
+    var loading = document.createElement("div");
+    loading.className = "empty";
+    loading.textContent = "正在开箱…";
+    box.appendChild(loading);
+
+    var r;
+    try {
+      r = await api("/messages");
+    } catch (e) {
+      box.innerHTML = "";
+      var err = document.createElement("div");
+      err.className = "empty";
+      err.textContent = e.message || "打不开，稍后再试";
+      box.appendChild(err);
+      return;
+    }
+
+    box.innerHTML = "";
+    if (r.locked) {
+      S.locked = true;
+      S.pending = r.count || 0;
+      var wrap = document.createElement("div");
+      wrap.className = "sealed";
+      wrap.innerHTML =
+        '<div class="envelope"><div class="wax">封</div></div>' +
+        '<h2>' + (r.count > 0 ? "已为你封存 " + r.count + " 封信" : "信箱已封好") + "</h2>" +
+        '<p>正月初一零点，封口自开<br>' + remainText() + "</p>";
+      box.appendChild(wrap);
+      return;
+    }
+
+    S.locked = false;
+    S.pending = 0;
+    $("inbox-dot").classList.add("hidden");
+
+    // 本回合第一次看到启封：先打碎封蜡再露信
+    if (!S.unsealed) {
+      S.unsealed = true;
+      playUnseal(r.messages ? r.messages.length : 0, function () { renderLetters(box, r); });
+    } else {
+      renderLetters(box, r);
+    }
+  }
+
+  /* 启封：轻点封口 → 抖 → 蜡碎 → 翻盖 → 信一张张叠出来 */
+  function playUnseal(count, done) {
+    var box = $("inbox-body");
+    var n = count || 0;
+    box.innerHTML =
+      '<div class="sealed tappable" id="sealed-tap" role="button" tabindex="0" aria-label="轻点封口，拆开这一年">' +
+        '<div class="envelope" id="unseal-env">' +
+          '<div class="glow"></div>' +
+          '<div class="flap"></div>' +
+          '<div class="letter-peek"></div>' +
+          '<div class="pocket"></div>' +
+          '<div class="wax pulse" id="unseal-wax">封</div>' +
+          '<div class="shards" id="unseal-shards"></div>' +
+        '</div>' +
+        '<h2 id="unseal-title">' + (n > 0 ? "里面封着 " + n + " 封信" : "信封里还空着") + '</h2>' +
+        '<p id="unseal-sub">轻点封口 · 拆开这一年</p>' +
+      '</div>';
+
+    var tap = $("sealed-tap");
+    var armed = false;
+
+    function fire(ev) {
+      if (armed) return;
+      armed = true;
+      if (ev && ev.preventDefault) ev.preventDefault();
+      tap.removeEventListener("click", fire);
+      tap.removeEventListener("keydown", onKey);
+
+      var wax = $("unseal-wax");
+      var env = $("unseal-env");
+      var title = $("unseal-title");
+      var sub = $("unseal-sub");
+
+      if (title) title.textContent = "正 在 启 封";
+      if (sub) sub.textContent = "封蜡一开，就是一个新年";
+      if (wax) { wax.classList.remove("pulse"); wax.classList.add("shake"); }
+
+      setTimeout(function () {
+        if (wax) wax.classList.add("broken");
+        var holder = $("unseal-shards");
+        if (!holder) return;
+        for (var i = 0; i < 8; i++) {
+          var sd = document.createElement("span");
+          sd.className = "shard";
+          var ang = (Math.PI * 2 * i) / 8 + Math.random() * 0.5;
+          var dist = 32 + Math.random() * 42;
+          sd.style.setProperty("--tx", (Math.cos(ang) * dist).toFixed(1) + "px");
+          sd.style.setProperty("--ty", (Math.sin(ang) * dist * 0.85 + 12).toFixed(1) + "px");
+          sd.style.setProperty("--rot", ((Math.random() * 220 - 110) | 0) + "deg");
+          holder.appendChild(sd);
+        }
+      }, 470);
+
+      // 蜡碎干净了再翻盖，不然「封」字还没看清就被信纸压过去了
+      setTimeout(function () {
+        if (env) env.classList.add("opened");
+      }, 640);
+
+      setTimeout(done, 1500);
+    }
+
+    function onKey(ev) {
+      if (ev.key === "Enter" || ev.key === " " || ev.key === "Spacebar") fire(ev);
+    }
+
+    tap.addEventListener("click", fire);
+    tap.addEventListener("keydown", onKey);
+  }
+
+  function renderLetters(box, r) {
+    box.innerHTML = "";
+
+    if (!r.messages || r.messages.length === 0) {
+      var empty = document.createElement("div");
+      empty.className = "empty";
+      empty.innerHTML = "还没有人给你写信<br><span style='letter-spacing:.1em'>把你的新年号告诉朋友吧</span>";
+      box.appendChild(empty);
+      return;
+    }
+
+    var list = document.createElement("div");
+    list.className = "letters";
+    r.messages.forEach(function (m, i) {
+      var item = document.createElement("article");
+      item.className = "letter";
+
+      var head = document.createElement("div");
+      head.className = "letter-head";
+
+      var from = document.createElement("div");
+      from.className = "letter-from";
+      var badge = document.createElement("span");
+      badge.className = "badge";
+      badge.textContent = pad4(m.from_no);
+      var nk = document.createElement("span");
+      nk.textContent = m.from_nick;
+      from.appendChild(badge);
+      from.appendChild(nk);
+
+      var time = document.createElement("span");
+      time.className = "letter-time";
+      time.textContent = fmtTime(m.created_at);
+
+      head.appendChild(from);
+      head.appendChild(time);
+
+      var p = document.createElement("p");
+      p.className = "letter-body";
+      p.textContent = m.body;
+
+      item.appendChild(head);
+      item.appendChild(p);
+      item.style.animation = "viewIn .45s " + Math.min(i * 0.07, 0.6) + "s both";
+
+      item.addEventListener("click", function () {
+        $("to-no").value = pad4(m.from_no);
+        onToInput();
+        setView("write");
+      });
+
+      list.appendChild(item);
+    });
+    box.appendChild(list);
+
+    var hint = document.createElement("p");
+    hint.className = "counter";
+    hint.style.textAlign = "center";
+    hint.style.marginTop = "6px";
+    hint.textContent = "点一封信，可以回信";
+    box.appendChild(hint);
+  }
+
+  /* ================= 星光墙 ================= */
+  function srand(seed) {
+    var x = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+    return x - Math.floor(x);
+  }
+
+  async function loadStats() {
+    try {
+      var s = await api("/stats");
+      S.totalUsers = s.users || 0;
+      renderWall(s);
+      renderTagline();
+    } catch (e) { /* 忽略 */ }
+  }
+
+  var WALL_MAX = 12;        // 墙上最多亮几颗
+  var wallBatch = 0;        // 今天手动「换一片星空」点了几次
+  var wallLastStats = null;
+
+  // 北京时间当天 → 当天所有人看到同一批
+  function wallDay() {
+    var d = new Date(Date.now() + 8 * 3600000);
+    return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
+  }
+
+  function wallSeed() {
+    // 只跟日期和「换了几批」有关，不含自己 —— 同一天大家看到的是同一批星星
+    return wallDay() + wallBatch * 7919;
+  }
+
+  function shuffleBy(arr, seed) {
+    var a = arr.slice();
+    var st = (seed % 2147483647) || 1;
+    function rnd() { st = (st * 16807) % 2147483647; return st / 2147483647; }
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(rnd() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  // 自由散布：自己居中，其余各取「离已有星最远」的候选点 → 像星系，不扎堆不重叠
+  function scatterStars(show, meNo, seed) {
+    var pos = new Array(show.length);
+    var placed = [];
+    var meIdx = -1;
+    for (var i = 0; i < show.length; i++) if (show[i].no === meNo) { meIdx = i; break; }
+
+    if (meIdx >= 0) {
+      pos[meIdx] = { x: 50 + (srand(meNo + 3) - 0.5) * 9, y: 46 + (srand(meNo + 29) - 0.5) * 9 };
+      placed.push(pos[meIdx]);
+    }
+
+    for (var k = 0; k < show.length; k++) {
+      if (pos[k]) continue;
+      var u = show[k];
+      var best = null, bestD = -1;
+      for (var c = 0; c < 34; c++) {
+        var sd = u.no * 733 + c * 197 + seed;
+        var x = 11 + srand(sd) * 78;
+        var y = 13 + srand(sd + 41) * 71;
+        var dmin = 999;
+        for (var j = 0; j < placed.length; j++) {
+          var dx = x - placed[j].x, dy = (y - placed[j].y) * 0.82;
+          var dd = Math.sqrt(dx * dx + dy * dy);
+          if (dd < dmin) dmin = dd;
+        }
+        if (dmin > bestD) { bestD = dmin; best = { x: x, y: y }; }
+      }
+      pos[k] = best;
+      placed.push(best);
+    }
+    return pos;
+  }
+
+  function renderWall(s) {
+    wallLastStats = s;
+    var wall = $("wall");
+    if (!wall) return;
+    wall.innerHTML = "";
+
+    var all = s.stars || [];
+    var meNo = S.user ? S.user.no : -1;
+    var me = null;
+    var others = [];
+    all.forEach(function (u) { if (u.no === meNo) me = u; else others.push(u); });
+
+    // 人不多就全亮；人多就今日抽一批，自己永远在，且摆在正中
+    var show;
+    if (all.length <= WALL_MAX) {
+      show = all.slice();
+    } else {
+      show = shuffleBy(others, wallSeed()).slice(0, WALL_MAX - (me ? 1 : 0));
+      if (me) show.splice(Math.floor(show.length / 2), 0, me);
+    }
+
+    var n = show.length;
+    var withName = n <= WALL_MAX;
+    var pos = scatterStars(show, meNo, wallSeed());
+
+    show.forEach(function (u, i) {
+      var x = pos[i].x, y = pos[i].y;
+      var node = document.createElement("div");
+      node.className = "starnode";
+      node.style.left = Math.min(95, Math.max(5, x)).toFixed(2) + "%";
+      node.style.top = Math.min(94, Math.max(6, y)).toFixed(2) + "%";
+
+      var d = document.createElement("i");
+      d.className = "star" + (S.user && u.no === S.user.no ? " me" : "");
+      d.style.animationDelay = (srand(u.no + 13) * 3).toFixed(2) + "s";
+      d.title = pad4(u.no) + " " + u.nickname;
+      if (!(S.user && u.no === S.user.no)) {
+        var sz = 3.4 + srand(u.no + 201) * 3.2;
+        d.style.width = sz.toFixed(1) + "px";
+        d.style.height = sz.toFixed(1) + "px";
+      }
+      node.appendChild(d);
+
+      node.style.cursor = "pointer";
+      node.addEventListener("click", function () { openProfile(u); });
+
+      if (withName) {
+        var lb = document.createElement("span");
+        lb.className = "star-label";
+        lb.textContent = pad4(u.no);
+        node.appendChild(lb);
+
+        var nm = document.createElement("span");
+        nm.className = "star-nick";
+        nm.textContent = u.nickname;
+        node.appendChild(nm);
+      }
+      wall.appendChild(node);
+    });
+
+    var c = $("wall-count");
+    if (c) {
+      c.innerHTML = "已点亮 <b>" + s.users + "</b> 颗星 · 今夜亮着 " + n + " 颗" +
+        "<span>点一颗星，看看他的名帖</span>";
+    }
+    var sw = $("wall-shuffle");
+    if (sw) {
+      if (all.length <= WALL_MAX) sw.classList.add("hidden");
+      else sw.classList.remove("hidden");
+    }
+  }
+
+  /* ================= 新年签 ================= */
+  // l: 1上上 2上 3中 4缓 ；p: 四句签诗 ；r: 解 ；y: 宜 ；j: 忌
+  var SIGNS = [
+    {l:1,p:["旧岁灯犹在","新炉火正红","一封千里信","先到故人东"],r:"想联系的人别等，先开口的那个最有福气。",y:"写信、添衣",j:"翻旧聊天记录"},
+    {l:1,p:["梅信开春早","灯花照夜深","心中无挂碍","步步是良辰"],r:"心里放空一点，路自然就宽了。",y:"早睡、收拾桌面",j:"反复自我复盘"},
+    {l:1,p:["雪尽山初见","云开月自明","故人如有约","一诺抵千金"],r:"答应过的事会有着落，别催。",y:"守约、赴一场小聚",j:"临时变卦"},
+    {l:1,p:["春水初生处","微光正满堤","有人同你走","不必问东西"],r:"今年不是一个人走，会有人陪你一段。",y:"结伴、请人吃饭",j:"独自硬扛"},
+    {l:1,p:["一灯能破暗","半句话暖心","莫道相逢晚","来时即是春"],r:"见面不嫌晚，开口就有转机。",y:"主动打招呼",j:"等对方先说话"},
+    {l:1,p:["门前新贴福","檐下旧巢归","事事皆如意","年年有此时"],r:"旧的都回来了，新的也到位了。",y:"回家吃饭、拍照",j:"把好话说成客套"},
+    {l:1,p:["爆竹声初定","星河落满襟","与君同守岁","一夜抵千金"],r:"有人一起守的那一夜，值一整年。",y:"熬夜聊天",j:"早早睡下错过"},
+    {l:1,p:["纸短情却长","字少意偏浓","收到即欢喜","不必问西东"],r:"有一封写给你的信正在路上。",y:"查信箱、回信",j:"猜来猜去"},
+
+    {l:2,p:["檐前冰正化","阶下草先知","慢慢来不晚","一步一程时"],r:"进度慢不要紧，方向对就行。",y:"稳步推进",j:"跟人比快"},
+    {l:2,p:["灯下人翻信","窗外雪敲棂","有人念着你","只是没说清"],r:"有些关心藏在细节里，别漏看。",y:"细读、体贴",j:"想多了动气"},
+    {l:2,p:["一碗热汤面","三更暖气生","平常滋味里","藏着小太平"],r:"安稳是好东西，别嫌它平。",y:"好好吃饭",j:"为小事生气"},
+    {l:2,p:["风向忽然转","帆开不用撑","顺势轻轻走","好过用力争"],r:"这事顺风，别硬顶。",y:"借力、请人帮忙",j:"逞强"},
+    {l:2,p:["旧账不必算","新篇自可书","抬头看一眼","春在柳梢初"],r:"过去的算了，新的一页才刚翻开。",y:"删掉纠结",j:"翻旧账"},
+    {l:2,p:["书到用时少","话到嘴边停","想清楚再说","一句顶三声"],r:"少说两句，比多说两句有用。",y:"想好再发",j:"深夜发消息"},
+    {l:2,p:["雨歇云初散","天光渐渐开","耐心等一等","好景自然来"],r:"正在变好，只是还没亮透。",y:"再等三天",j:"半路放弃"},
+    {l:2,p:["手上一支笔","心中有座山","写下去就有","莫怕开头难"],r:"先动笔，别等状态好。",y:"先开个头",j:"等灵感"},
+    {l:2,p:["门前车马少","屋里笑声多","热闹不必远","近处也有人"],r:"真的热闹在身边，不在远处。",y:"约身边的人",j:"羡慕别人"},
+    {l:2,p:["一树灯笼小","满街年味浓","走走停停看","都是好光景"],r:"出门走走，会捡到好心情。",y:"散步",j:"宅一整天"},
+    {l:2,p:["春信从南到","花苞已蓄力","你若不心急","开时最动人"],r:"该你的会开，别掐着点催。",y:"养一盆花",j:"急于求成"},
+    {l:2,p:["话别说太满","事别做太急","留三分余地","日后好相见"],r:"留点余地，路才走得长。",y:"说话留白",j:"把话说死"},
+    {l:2,p:["长夜终有尽","灯火不曾熄","有人守着你","你也要惜己"],r:"别光顾着别人，也照顾自己。",y:"早点睡",j:"硬撑"},
+    {l:2,p:["磨刀不误事","慢工出细活","今日多一分","明日少一愁"],r:"功夫下在前面，后面就轻松。",y:"做点准备",j:"临时抱佛脚"},
+    {l:2,p:["巧手接新线","旧衣成新裳","换个法子做","一样能开花"],r:"换个思路，老问题有新解。",y:"改方案",j:"死磕原路"},
+    {l:2,p:["门前一棵柳","春来自会青","不劳你日日","只消等一等"],r:"有些事不用天天盯，它自己会好。",y:"放下",j:"过度关注"},
+    {l:2,p:["书页翻到半","故事正精彩","别在中途放","结局在后头"],r:"正到关键处，别在最想放弃时放弃。",y:"再读一页",j:"半途而废"},
+    {l:2,p:["有客自远方","携来一袖香","闲话两三句","胜过一盏汤"],r:"会有一场意外的相聚。",y:"招待客人",j:"闭门谢客"},
+    {l:2,p:["心中有杆秤","轻重自分明","不必问旁人","你已知答案"],r:"你其实早有答案，别问太多人。",y:"自己决定",j:"四处征询"},
+    {l:2,p:["小满胜万全","半甜刚刚好","求全反易缺","知足便是福"],r:"八成好就够，别求十成。",y:"收手、庆祝",j:"追求完美"},
+    {l:2,p:["一夜北风紧","晨起雪满庭","扫开一条路","正好去会人"],r:"麻烦过去正好见人，别窝着。",y:"扫门前雪",j:"抱怨天气"},
+    {l:2,p:["老树发新芽","旧枝不肯让","待它自己长","撑开一片天"],r:"新旧交替会有摩擦，等着就好。",y:"容人",j:"急着改别人"},
+    {l:2,p:["灯下缝一针","密密都是心","不图人看见","只求他暖和"],r:"默默做的那些事，是会被记住的。",y:"做点小事",j:"索取回报"},
+    {l:2,p:["春江水正暖","鸭子先知先","你比谁都懂","别听外面言"],r:"你自己最清楚，别被外人带跑。",y:"相信自己",j:"听风就是雨"},
+
+    {l:3,p:["雾里看花影","似近似还远","待到云开日","自然见真颜"],r:"现在看不清，别急着下判断。",y:"观望",j:"草率决定"},
+    {l:3,p:["一碗水端平","两头都不亏","但求心安稳","不求占便宜"],r:"公平待人对你最有利。",y:"讲道理",j:"偏袒"},
+    {l:3,p:["春寒料峭处","棉衣先别收","一时暖不算","稳住到清明"],r:"看着回暖，别急着减衣，也别急着改计划。",y:"留后手",j:"卸防备"},
+    {l:3,p:["有话好好说","有气慢慢消","争赢一句话","输掉一个友"],r:"争输赢不值。",y:"先低头",j:"赌气"},
+    {l:3,p:["月有阴晴缺","人有聚散时","散了不必追","来者自会来"],r:"该走的留不住，来的会来。",y:"顺其自然",j:"死缠"},
+    {l:3,p:["门前水长流","日日不见少","攒下的都在","只看肯不肯"],r:"日拱一卒，账终会平。",y:"坚持小习惯",j:"想一步到位"},
+    {l:3,p:["灯花爆一声","未必是坏事","有时候惊一下","反倒醒了神"],r:"吓一跳的小插曲，反而提醒了你。",y:"检查一遍",j:"慌"},
+    {l:3,p:["半路遇熟人","寒暄两三句","一句顺口话","或许成机会"],r:"随口一聊可能带来机会，别急着走。",y:"多聊两句",j:"低头赶路"},
+    {l:3,p:["雪压门前柳","春从土里生","莫嫌行路慢","一步一程程"],r:"慢一点不丢人，怕的是停在原地。",y:"慢慢走",j:"原地焦虑"},
+    {l:3,p:["屋里太安静","出门走一走","风吹一阵过","心里的结松"],r:"闷着难受就出去转转。",y:"出门",j:"一个人反复想"},
+    {l:3,p:["算来又算去","不如先动手","纸上千般好","落地才算真"],r:"方案够多了，开始做第一步。",y:"动手",j:"继续规划"},
+    {l:3,p:["有人借你光","也有人给你火","别只顾着给","也要学会接"],r:"接受别人的好意，不是欠人情。",y:"说声谢谢",j:"一味要强"},
+    {l:3,p:["锅里正咕嘟","别急着揭盖","火候差一刻","味道差一半"],r:"差最后一口气，别掀锅。",y:"再等等",j:"提前收工"},
+    {l:3,p:["旧友忽然来","说起当年事","笑着笑着就","红了眼眶子"],r:"一段旧友情会回来，接住它。",y:"回消息",j:"假装没看见"},
+    {l:3,p:["天冷手易僵","搓搓就热了","事难心易冷","做做就顺了"],r:"先动起来，热了自然顺。",y:"先做五分钟",j:"等状态"},
+    {l:3,p:["门口两只鞋","一双新一双旧","新的别急着穿","旧的还能走"],r:"新的好，但旧的还顶用，别急着换。",y:"修一修",j:"盲目换新"},
+    {l:3,p:["一段路走完","回头才看见","原来那么远","都是一步步"],r:"回头看看，你其实走了很远。",y:"复盘、夸夸自己",j:"只盯着没做到的"},
+    {l:3,p:["树大好遮荫","树大也招风","站得稳最要紧","不必争高低"],r:"位置高了风大，稳住比争高好。",y:"低调",j:"出风头"},
+    {l:3,p:["天光刚泛白","鸡叫第一声","早起的人啊","先得一日晴"],r:"早一步，就先得一份从容。",y:"早起",j:"赖床"},
+    {l:3,p:["字迹有点潦草","心意却是真的","不必重写一遍","他看得懂"],r:"不必完美，真诚就够了。",y:"直接发出去",j:"反复修改"},
+    {l:3,p:["灶上有余温","桌上有剩菜","日子不惊艳","却一直没断"],r:"平平常常没断过，就是好日子。",y:"珍惜日常",j:"嫌弃平淡"},
+    {l:3,p:["山不转水转","人不转事转","换个方向走","前面还是路"],r:"此路不通就换条，别死等。",y:"换方案",j:"原地耗"},
+    {l:3,p:["一句话没说完","一件事没做完","今天收个尾","明天轻松点"],r:"把尾巴收了，别拖到明年。",y:"清一清待办",j:"再拖一天"},
+    {l:3,p:["灯笼挂起来","年就近了些","该回的回家","该说的就说"],r:"时候到了，该做的别拖。",y:"订车票",j:"犹豫"},
+
+    {l:4,p:["雪大路难行","不如先歇歇","待天晴再走","一步也不会少"],r:"这会儿不顺，是天气的问题，不是你的。",y:"休息",j:"硬闯"},
+    {l:4,p:["话说三遍淡","事求三遍难","缓一缓再提","也许就成了"],r:"现在推不动，放几天再说。",y:"搁置",j:"反复催"},
+    {l:4,p:["灯芯有点短","火苗不稳当","添一添油吧","别急着点大"],r:"底子还薄，先补基础。",y:"打基础",j:"冒进"},
+    {l:4,p:["春未到花先谢","不是花不好","是时候没到","等下一场雨"],r:"不是你的问题，是时机还没到。",y:"等",j:"自责"},
+    {l:4,p:["手里线太多","一时理不清","先放下一根","剩下的就顺"],r:"事情太多，砍掉一件就顺了。",y:"做减法",j:"全都揽着"},
+    {l:4,p:["门开风进来","也把尘带进","好坏一起来","挑好的留下"],r:"新的机会带着杂音，捡有用的。",y:"筛选",j:"一概拒绝"},
+    {l:4,p:["走得太急了些","鞋带松了","蹲下系一系","再走也不迟"],r:"节奏太快，停一下整理。",y:"慢半天",j:"硬赶"},
+    {l:4,p:["长夜难熬时","记得看看星","天总会亮的","你也总会好"],r:"最难的时候，先照顾好今晚。",y:"睡觉",j:"独自硬撑"}
+  ];
+
+  var GRADE = ["", "上上签", "上签", "中签", "缓签"];
+
+  function copyText(text, okMsg) {
+    function done() { toast(okMsg || "已复制"); }
+    function fallback() {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        done();
+      } catch (e) { toast("复制失败，长按选中手动复制"); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+  }
+
+  function openFortune() {
+    S.fortune = null;
+    renderFortuneShell();
+    setView("fortune");
+    api("/fortune").then(function (r) {
+      S.fortune = r;
+      var note = $("tube-note");
+      if (note) note.textContent = r.isNew ? "今日一签 · 只此一支" : "今天这一支已经定了 · 摇开看看";
+    }).catch(function (e) {
+      var note = $("tube-note");
+      if (note) note.textContent = e.message || "签筒暂时取不到";
+    });
+  }
+
+  function renderFortuneShell() {
+    var box = $("fortune-body");
+    if (!box) return;
+    box.innerHTML =
+      '<div class="fortune-stage">' +
+        '<div class="tube" id="tube">' +
+          '<div class="sticks" id="sticks"></div>' +
+          '<div class="body"></div>' +
+        '</div>' +
+        '<p class="tube-note" id="tube-note">今天这一支，只等你摇</p>' +
+      '</div>' +
+      '<div class="fortune-actions">' +
+        '<button class="btn primary block" id="btn-shake">摇 一 摇</button>' +
+      '</div>';
+
+    var sticks = $("sticks");
+    for (var i = 0; i < 7; i++) {
+      var el = document.createElement("i");
+      el.style.setProperty("--r", ((i - 3) * 4.2).toFixed(1) + "deg");
+      el.style.height = (138 + (i % 3) * 14) + "px";
+      sticks.appendChild(el);
+    }
+    $("btn-shake").addEventListener("click", shakeSign);
+  }
+
+  function shakeSign() {
+    var btn = $("btn-shake");
+    if (!btn || btn.disabled) return;
+    btn.disabled = true;
+    btn.textContent = "……";
+    var tube = $("tube");
+    if (tube) tube.classList.add("shaking");
+
+    var go = S.fortune ? Promise.resolve(S.fortune)
+      : api("/fortune").then(function (r) { S.fortune = r; return r; });
+
+    go.then(function (r) {
+      setTimeout(function () { renderSign(r); }, 780);
+    }).catch(function (e) {
+      toast(e.message || "签筒没摇开，再试一次");
+      btn.disabled = false;
+      btn.textContent = "摇 一 摇";
+      if (tube) tube.classList.remove("shaking");
+    });
+  }
+
+  function signPlain(sign, r) {
+    return "第 " + pad2(r.signId) + " 签 · " + GRADE[sign.l] + "\n" +
+      sign.p.join("\n") + "\n" + sign.r + "\n宜 " + sign.y + " · 忌 " + sign.j;
+  }
+
+  function renderSign(r) {
+    var sign = SIGNS[(r.signId - 1) % SIGNS.length] || SIGNS[0];
+    var box = $("fortune-body");
+    if (!box) return;
+    var poem = sign.p.map(function (line) { return "<span>" + line + "</span>"; }).join("");
+    var left = Math.max(0, r.nextAt - nowMs());
+    var hours = Math.ceil(left / 3600000);
+    var sealCls = sign.l <= 2 ? "" : (sign.l === 3 ? " mid" : " low");
+
+    box.innerHTML =
+      '<div class="stick-card">' +
+        '<div class="sk-top">丁未年 · 第 <span class="sk-no">' + pad2(r.signId) + '</span> 签</div>' +
+        '<div class="poem">' + poem + '</div>' +
+        '<div class="sk-read">' + sign.r + '</div>' +
+        '<div class="sk-yiji"><span>宜 <b>' + sign.y + '</b></span><span>忌 <b>' + sign.j + '</b></span></div>' +
+        '<div class="seal-mark' + sealCls + '">' + GRADE[sign.l] + '</div>' +
+      '</div>' +
+      '<div class="fortune-actions">' +
+        '<button class="btn primary block" id="btn-sign-card">存 成 图 片</button>' +
+        '<div class="row2" style="margin-top:10px">' +
+          '<button class="btn" id="btn-sign-copy">复制签文</button>' +
+          '<button class="btn" id="btn-sign-send">寄给朋友</button>' +
+        '</div>' +
+        '<button class="btn block" id="btn-sign-back" style="margin-top:10px">收 好</button>' +
+      '</div>' +
+      '<p class="tube-note">' + (hours > 0 ? "今日一签已定 · " + hours + " 小时后可再抽" : "今日一签已定 · 明日再来") + '</p>';
+
+    $("btn-sign-copy").addEventListener("click", function () { copyText(signPlain(sign, r), "签文已复制"); });
+    $("btn-sign-send").addEventListener("click", function () {
+      $("msg-body").value = "我在新年签里抽到第 " + pad2(r.signId) + " 签：\n" + sign.p.join("") + "\n——" + sign.r;
+      $("to-no").value = "";
+      $("to-name").textContent = "";
+      updateCounter();
+      setView("write");
+      toast("填上对方的新年号就能寄出去");
+    });
+    $("btn-sign-back").addEventListener("click", function () { setView("home"); });
+    $("btn-sign-card").addEventListener("click", function () { openSignCard(sign, r.signId, r); });
+
+    if (sign.l === 1) celebrate();
+  }
+
+  /* ================= 新年签出图 ================= */
+  function signShareBody() {
+    var url = location.origin + location.pathname;
+    var left = Math.max(0, S.openAt - nowMs());
+    var days = Math.ceil(left / 86400000);
+    var tail = days > 0 ? "离 2027 年春节还有 " + days + " 天。" : "正月初一到了，信箱已经开了。";
+    var ls = S.lastSign;
+    if (!ls) return "我在「候春 · 丁未新年信箱」抽了支新年签，" + tail + "你也来抽一支 → " + url;
+    return "我在「候春 · 丁未新年信箱」抽到第 " + pad2(ls.id) + " 签 · " + GRADE[ls.sign.l] + "：" +
+      (ls.sign.p[0] || "") + "，" + (ls.sign.p[1] || "") + "。" + tail + "你也来抽一支 → " + url;
+  }
+
+  function openSignCard(sign, signId) {
+    S.lastSign = { sign: sign, id: signId };
+    var c = drawSignCard(sign, signId);
+    var url = c.toDataURL("image/png");
+    $("card-img").src = url;
+    var a = $("btn-card-save");
+    a.href = url;
+    a.setAttribute("download", "新年签-第" + pad2(signId) + "签.png");
+    $("modal-card").classList.remove("hidden");
+  }
+
+  function drawSignCard(sign, signId) {
+    var W = 720, H = 1160;
+    var c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    var x = c.getContext("2d");
+    var SERIF = '"Songti SC","STSong","Noto Serif CJK SC","SimSun",serif';
+
+    // 底：深红径向渐变
+    var g = x.createRadialGradient(W / 2, H * 0.4, 40, W / 2, H * 0.52, W * 0.95);
+    g.addColorStop(0, "#611713");
+    g.addColorStop(0.5, "#3c0c0a");
+    g.addColorStop(1, "#140405");
+    x.fillStyle = g;
+    x.fillRect(0, 0, W, H);
+
+    // 星尘
+    for (var i = 0; i < 140; i++) {
+      var sx = Math.random() * W, sy = Math.random() * H;
+      var r = Math.random() * 1.5 + 0.3;
+      x.beginPath();
+      x.arc(sx, sy, r, 0, Math.PI * 2);
+      x.fillStyle = "rgba(255,226,178," + (Math.random() * 0.32 + 0.06).toFixed(3) + ")";
+      x.fill();
+    }
+    // 暖光
+    var warm = x.createRadialGradient(W / 2, 430, 30, W / 2, 430, 420);
+    warm.addColorStop(0, "rgba(255,180,110,.10)");
+    warm.addColorStop(1, "rgba(255,180,110,0)");
+    x.fillStyle = warm;
+    x.fillRect(0, 0, W, H);
+
+    // 双线框
+    x.strokeStyle = "rgba(217,176,99,.34)";
+    x.lineWidth = 2;
+    x.strokeRect(28, 28, W - 56, H - 56);
+    x.strokeStyle = "rgba(217,176,99,.14)";
+    x.lineWidth = 1;
+    x.strokeRect(40, 40, W - 80, H - 80);
+
+    x.textAlign = "center";
+    x.textBaseline = "middle";
+
+    // 逐字带间距绘制
+    function spaced(text, cx, y, size, gap, color) {
+      x.font = size + "px " + SERIF;
+      x.fillStyle = color;
+      var widths = [], total = 0;
+      for (var i = 0; i < text.length; i++) {
+        var w = x.measureText(text[i]).width;
+        widths.push(w);
+        total += w;
+      }
+      total += gap * Math.max(0, text.length - 1);
+      var px = cx - total / 2;
+      for (var j = 0; j < text.length; j++) {
+        x.fillText(text[j], px + widths[j] / 2, y);
+        px += widths[j] + gap;
+      }
+    }
+
+    // 顶部
+    spaced("丁未年 · 第 " + pad2(signId) + " 签", W / 2, 106, 23, 5, "rgba(233,200,150,.7)");
+    spaced(GRADE[sign.l] || "签", W / 2, 176, 34, 12, "#f7e6bf");
+
+    // 分隔线
+    x.strokeStyle = "rgba(217,176,99,.22)";
+    x.beginPath();
+    x.moveTo(200, 226); x.lineTo(W - 200, 226);
+    x.stroke();
+
+    // 竖排诗：从右往左
+    var lines = sign.p || [];
+    var colW = 86, topY = 302, step = 88, fs = 60;
+    for (var k = 0; k < lines.length; k++) {
+      var cx = W / 2 + ((lines.length - 1) / 2 - k) * colW;
+      var chars = lines[k].split("");
+      x.font = fs + "px " + SERIF;
+      x.fillStyle = "#f6e7c6";
+      for (var m = 0; m < chars.length; m++) {
+        x.fillText(chars[m], cx, topY + m * step);
+      }
+    }
+
+    // 分隔线
+    var yLine = topY + 4 * step + 46;
+    x.strokeStyle = "rgba(217,176,99,.2)";
+    x.beginPath();
+    x.moveTo(200, yLine); x.lineTo(W - 200, yLine);
+    x.stroke();
+
+    // 解：居中换行
+    x.font = "21px " + SERIF;
+    x.fillStyle = "rgba(240,214,178,.86)";
+    var maxW = 540, line = "", ly = yLine + 58;
+    for (var n = 0; n < sign.r.length; n++) {
+      var t = line + sign.r[n];
+      if (x.measureText(t).width > maxW && line) {
+        x.fillText(line, W / 2, ly);
+        line = sign.r[n];
+        ly += 38;
+      } else {
+        line = t;
+      }
+    }
+    if (line) { x.fillText(line, W / 2, ly); ly += 38; }
+
+    // 宜忌
+    var yiji = "宜 " + sign.y + "　　忌 " + sign.j;
+    x.font = "19px " + SERIF;
+    var yijiW = x.measureText(yiji).width;
+    if (yijiW > 600) { x.font = "16px " + SERIF; yijiW = x.measureText(yiji).width; }
+    x.fillStyle = "rgba(233,200,150,.62)";
+    x.fillText(yiji, W / 2, Math.max(ly + 34, 900));
+
+    // 落款
+    var who = S.user ? (S.user.nickname + " · 第 " + pad4(S.user.no) + " 号") : "";
+    if (who) {
+      x.font = "17px " + SERIF;
+      x.fillStyle = "rgba(233,200,150,.45)";
+      x.fillText(who, W / 2, 1000);
+    }
+
+    // 朱印
+    var bw = 84, bh = 84, bx = W - 40 - 30 - bw, by = H - 40 - 30 - bh;
+    x.fillStyle = "rgba(176,32,26,.92)";
+    x.fillRect(bx, by, bw, bh);
+    x.strokeStyle = "rgba(255,226,196,.35)";
+    x.lineWidth = 1.5;
+    x.strokeRect(bx + 5, by + 5, bw - 10, bh - 10);
+    x.fillStyle = "#ffeede";
+    x.font = "30px " + SERIF;
+    x.fillText("丁", bx + bw / 2, by + 26);
+    x.fillText("未", bx + bw / 2, by + 58);
+
+    // 底部小字
+    spaced("候 春 · 丁 未 新 年 信 箱", W / 2, H - 96, 14, 3, "rgba(233,200,150,.28)");
+
+    return c;
+  }
+
+  /* ================= 名帖 ================= */
+  var pfUser = null;
+
+  function openProfile(u) {
+    pfUser = u;
+    var mine = S.user && u.no === S.user.no;
+    $("pf-no").textContent = pad4(u.no);
+    $("pf-nick").textContent = u.nickname + (mine ? " · 这是你" : "");
+    $("btn-pf-write").textContent = mine ? "分享给同学" : "写信给他";
+    $("btn-pf-copy").textContent = mine ? "复制我的号码" : "复制号码";
+    $("modal-profile").classList.remove("hidden");
+  }
+
+  /* ================= 分享 ================= */
+  function shareBody() {
+    var left = Math.max(0, S.openAt - nowMs());
+    var days = Math.ceil(left / 86400000);
+    var url = location.origin + location.pathname;
+    var no = S.user ? pad4(S.user.no) : "----";
+    var tail = days > 0 ? "离 2027 年春节还有 " + days + " 天。" : "正月初一到了，信箱已经开了。";
+    return "我在「候春 · 丁未新年信箱」占了第 " + no + " 号，" + tail + "来给我写封信吧 → " + url;
+  }
+
+  function openShare() {
+    $("share-text").textContent = shareBody();
+    $("modal-share").classList.remove("hidden");
+    $("btn-share-native").classList.toggle("hidden", !navigator.share);
+  }
+
+  /* ================= 聊天 ================= */
+  var chatTimer = null, chatLast = 0, chatBusy = false;
+
+  function openChat() {
+    setView("chat");
+    var list = $("chat-list");
+    if (list) list.innerHTML = "";
+    chatLast = 0;
+    loadChat(true);
+    refreshChatOnline();
+    if (chatTimer) clearInterval(chatTimer);
+    chatTimer = setInterval(function () {
+      if (!document.hidden) loadChat(false);
+    }, 4000);
+  }
+
+  function refreshChatOnline() {
+    api("/ping", { method: "POST" }).then(function (r) {
+      var n = $("chat-online-n");
+      if (n && r && typeof r.online === "number") n.textContent = r.online;
+    }).catch(function () {});
+  }
+
+  function loadChat(first) {
+    if (chatBusy) return Promise.resolve();
+    chatBusy = true;
+    return api("/chat?after=" + (first ? 0 : chatLast)).then(function (r) {
+      var list = $("chat-list");
+      if (!list) return;
+      var msgs = (r && r.messages) || [];
+      if (first) list.innerHTML = "";
+      if (!msgs.length) {
+        if (first) {
+          list.innerHTML = '<p class="chat-empty">还没有人开口<br>说第一句话吧</p>';
+        }
+        return;
+      }
+      var empty = list.querySelector(".chat-empty");
+      if (empty) empty.remove();
+      var nearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 140;
+      msgs.forEach(function (m) {
+        appendChatMsg(list, m);
+        if (m.id > chatLast) chatLast = m.id;
+      });
+      if (first || nearBottom) list.scrollTop = list.scrollHeight;
+    }).catch(function () {}).then(function () { chatBusy = false; });
+  }
+
+  function appendChatMsg(list, m) {
+    if (m.id && list.querySelector('[data-mid="' + m.id + '"]')) return;
+    var mine = S.user && m.no === S.user.no;
+    var row = document.createElement("div");
+    row.className = "msg" + (mine ? " mine" : "");
+    if (m.id) row.setAttribute("data-mid", m.id);
+
+    var who = document.createElement("div");
+    who.className = "m-who";
+    if (mine) {
+      var nmMe = document.createElement("span");
+      nmMe.textContent = (m.nickname || "我") + " · 我";
+      who.appendChild(nmMe);
+    } else {
+      var bd = document.createElement("span");
+      bd.className = "badge";
+      bd.textContent = pad4(m.no);
+      who.appendChild(bd);
+      var nm = document.createElement("span");
+      nm.textContent = m.nickname || "—";
+      who.appendChild(nm);
+    }
+    row.appendChild(who);
+
+    var bub = document.createElement("div");
+    bub.className = "bubble";
+    bub.textContent = m.body;
+    row.appendChild(bub);
+
+    var tm = document.createElement("div");
+    tm.className = "m-time";
+    tm.textContent = chatTime(m.created_at);
+    row.appendChild(tm);
+
+    list.appendChild(row);
+
+    while (list.children.length > 240) list.removeChild(list.firstChild);
+  }
+
+  function chatTime(sec) {
+    if (!sec) return "";
+    var d = new Date(sec * 1000);
+    var hh = pad2(d.getHours());
+    var mm = pad2(d.getMinutes());
+    var t = new Date();
+    if (d.getFullYear() === t.getFullYear() && d.getMonth() === t.getMonth() && d.getDate() === t.getDate())
+      return hh + ":" + mm;
+    return (d.getMonth() + 1) + "月" + d.getDate() + "日 " + hh + ":" + mm;
+  }
+
+  function sendChat() {
+    var input = $("chat-input");
+    var btn = $("btn-chat-send");
+    if (!input || !btn) return;
+    var text = input.value.trim();
+    if (!text) return;
+    btn.disabled = true;
+    api("/chat", { method: "POST", body: { body: text } }).then(function () {
+      input.value = "";
+      return loadChat(false);
+    }).catch(function (e) {
+      toast(e.message || "没发出去，再试一次");
+    }).then(function () {
+      btn.disabled = false;
+    });
+  }
+
+  /* ================= 小游戏入口 ================= */
+  function openGames() {
+    setView("games");
+    var fw = $("gc-fw");
+    fw.textContent = "今天还能放一朵";
+    fw.className = "gc-state on";
+
+    var nianState = $("gc-nian");
+    nianState.textContent = "还没打过";
+
+    api("/scores?game=nian").then(function (r) {
+      var mine = r.mine || {};
+      if (mine.best > 0) {
+        nianState.textContent = "最佳 " + mine.best + " 分" + (mine.rank ? " · 第 " + mine.rank + " 名" : "");
+        nianState.className = "gc-state on";
+      }
+    }).catch(function () {});
+
+    api("/fireworks").then(function (r) {
+      if (r.mine && r.mine.todayDone) {
+        fw.textContent = "今天已经放过一朵了";
+        fw.className = "gc-state";
+      } else {
+        fw.textContent = "今天还能放一朵";
+        fw.className = "gc-state on";
+      }
+    }).catch(function () {});
+  }
+
+  /* ================= 放烟花 ================= */
+  var FW_TITLES = ["爆竹王", "守夜人", "点灯人"];
+
+  async function openFireworks() {
+    setView("fw");
+    var r;
+    try {
+      r = await api("/fireworks");
+    } catch (e) {
+      toast(e.message || "取不到烟花，稍后再试");
+      return;
+    }
+    renderFireworks(r);
+  }
+
+  function renderFireworks(r) {
+    var sky = $("fw-sky");
+    if (!sky) return;
+    var hud = $("fw-hud");
+    var btn = $("btn-fw-send");
+    var tip = $("fw-tip");
+
+    sky.innerHTML = "";
+    var list = r.board || [];
+    if (!list.length) {
+      var none = document.createElement("div");
+      none.className = "board-empty";
+      none.style.position = "absolute";
+      none.style.left = "0";
+      none.style.right = "0";
+      none.style.top = "44%";
+      none.textContent = "夜空还是黑的";
+      sky.appendChild(none);
+    }
+    var cols = list.length <= 8 ? 4 : (list.length <= 18 ? 5 : 6);
+    var rows = Math.max(1, Math.ceil(list.length / cols));
+    var cw = 100 / (cols + 1);
+    var ch = 100 / (rows + 1);
+    list.forEach(function (u, i) {
+      var dot = document.createElement("div");
+      dot.className = "fw-dot";
+      var size = 20 + Math.min(3, u.count) * 6;
+      dot.style.setProperty("--h", (8 + (u.no * 37) % 44));
+      dot.style.left = (((i % cols) + 1) * cw + (srand(u.no) - 0.5) * cw * 0.42).toFixed(1) + "%";
+      dot.style.top = ((Math.floor(i / cols) + 1) * ch + (srand(u.no + 9) - 0.5) * ch * 0.4).toFixed(1) + "%";
+      dot.style.width = size + "px";
+      dot.style.height = size + "px";
+      dot.innerHTML = "<b></b><i></i><i class=\"v\"></i>";
+      dot.title = pad4(u.no) + " " + u.nickname + " · " + u.count + " 朵";
+      sky.appendChild(dot);
+    });
+
+    hud.innerHTML = "夜空里有 <b>" + (r.total || 0) + "</b> 朵烟花 · 共 " + (r.people || 0) + " 人点过";
+
+    if (r.mine && r.mine.todayDone) {
+      btn.disabled = true;
+      btn.textContent = "今天已经放过了";
+      tip.className = "tip ok";
+      tip.textContent = "明天再来一朵 · 你已经放了 " + r.mine.count + " 朵";
+    } else {
+      btn.disabled = false;
+      btn.textContent = "放 一 朵";
+      tip.className = "tip";
+      tip.textContent = "每天一朵，明天还能再放";
+    }
+
+    renderRank(
+      $("fw-board"),
+      list.map(function (u) { return { no: u.no, nickname: u.nickname, val: u.count, unit: " 朵" }; }),
+      FW_TITLES,
+      S.user && S.user.no
+    );
+  }
+
+  async function sendFirework() {
+    var btn = $("btn-fw-send");
+    if (!btn || btn.disabled) return;
+    btn.disabled = true;
+    try {
+      await api("/fireworks", { method: "POST" });
+      celebrate();
+      toast("放了一朵 · 今天到此为止");
+      await openFireworks();
+    } catch (e) {
+      toast(e.message || "没放成，再试一次");
+      btn.disabled = false;
+    }
+  }
+
+  /* ================= 通用排行 ================= */
+  function renderRank(box, rows, titles, myNo) {
+    if (!box) return;
+    box.innerHTML = "";
+    if (!rows.length) {
+      var p = document.createElement("p");
+      p.className = "board-empty";
+      p.textContent = "还没有人上榜";
+      box.appendChild(p);
+      return;
+    }
+    rows.slice(0, 10).forEach(function (r, i) {
+      var row = document.createElement("div");
+      row.className = "rank-row" + (i < 3 ? " r" + (i + 1) : "") + (r.no === myNo ? " mine" : "");
+
+      var rk = document.createElement("span");
+      rk.className = "rk";
+      rk.textContent = i + 1;
+
+      var who = document.createElement("span");
+      who.className = "who";
+      var bd = document.createElement("span");
+      bd.className = "badge";
+      bd.textContent = pad4(r.no);
+      var nm = document.createElement("em");
+      nm.textContent = r.nickname;
+      who.appendChild(bd);
+      who.appendChild(nm);
+
+      var val = document.createElement("span");
+      val.className = "val";
+      val.textContent = r.val + (r.unit || "");
+
+      row.appendChild(rk);
+      row.appendChild(who);
+      if (i < 3 && titles && titles[i]) {
+        var tt = document.createElement("span");
+        tt.className = "title";
+        tt.textContent = titles[i];
+        row.appendChild(tt);
+      }
+      row.appendChild(val);
+      box.appendChild(row);
+    });
+  }
+
+  /* ================= 打年兽 ================= */
+  var NIAN_TITLES = ["年兽克星", "爆竹手", "守岁人"];
+  var G = {
+    running: false, score: 0, hits: 0, misses: 0, left: 30,
+    startedAt: 0, tickTimer: null, spawnTimer: null, hideTimers: []
+  };
+
+  function openNian() {
+    setView("nian");
+    resetNian();
+    loadNianBoard();
+  }
+
+  function resetNian() {
+    stopNian();
+    G.score = 0;
+    G.hits = 0;
+    G.misses = 0;
+    G.left = 30;
+    var sc = $("nian-score");
+    var tm = $("nian-time");
+    if (sc) sc.textContent = "0";
+    if (tm) { tm.textContent = "30"; tm.classList.remove("hot"); }
+    if ($("nian-tip")) $("nian-tip").textContent = "看准了再点，点空要扣分";
+    if ($("btn-nian-start")) {
+      $("btn-nian-start").textContent = "开 始";
+      $("btn-nian-start").disabled = false;
+    }
+    var beasts = document.querySelectorAll("#nian-field .beast");
+    for (var i = 0; i < beasts.length; i++) beasts[i].className = "beast";
+  }
+
+  function stopNian() {
+    G.running = false;
+    clearInterval(G.tickTimer);
+    clearTimeout(G.spawnTimer);
+    for (var i = 0; i < G.hideTimers.length; i++) clearTimeout(G.hideTimers[i]);
+    G.hideTimers = [];
+  }
+
+  function startNian() {
+    resetNian();
+    G.running = true;
+    G.startedAt = Date.now();
+    $("btn-nian-start").textContent = "进 行 中";
+    $("btn-nian-start").disabled = true;
+    $("nian-tip").textContent = "打！";
+
+    G.tickTimer = setInterval(function () {
+      if (!G.running) return;
+      G.left = Math.max(0, G.left - 0.1);
+      var tm = $("nian-time");
+      if (tm) {
+        tm.textContent = Math.ceil(G.left);
+        tm.classList.toggle("hot", G.left <= 10);
+      }
+      if (G.left <= 0) endNian();
+    }, 100);
+
+    spawnLoop();
+  }
+
+  function spawnLoop() {
+    if (!G.running) return;
+    var fast = G.left <= 10;
+    var wait = fast ? 240 + Math.random() * 210 : 380 + Math.random() * 310;
+    G.spawnTimer = setTimeout(function () {
+      if (!G.running) return;
+      popBeast(fast);
+      spawnLoop();
+    }, wait);
+  }
+
+  function popBeast(fast) {
+    var beasts = document.querySelectorAll("#nian-field .beast");
+    if (!beasts.length) return;
+    var free = [];
+    for (var i = 0; i < beasts.length; i++) {
+      if (!beasts[i].classList.contains("up")) free.push(i);
+    }
+    if (!free.length) return;
+    var b = beasts[free[(Math.random() * free.length) | 0]];
+    b.classList.add("up");
+    var stay = fast ? 360 + Math.random() * 300 : 520 + Math.random() * 470;
+    var t = setTimeout(function () {
+      if (b.classList.contains("up")) b.classList.remove("up");
+    }, stay);
+    G.hideTimers.push(t);
+  }
+
+  function hitBeast(beast, hole) {
+    if (!G.running || !beast.classList.contains("up")) return;
+    beast.classList.remove("up");
+    beast.classList.add("hit");
+    setTimeout(function () { beast.classList.remove("hit"); }, 300);
+    G.hits++;
+    G.score += 1;
+    if ($("nian-score")) $("nian-score").textContent = G.score;
+    popText(hole, "+1", false);
+  }
+
+  function missTap(hole) {
+    if (!G.running) return;
+    G.misses++;
+    G.score = Math.max(0, G.score - 1);
+    if ($("nian-score")) $("nian-score").textContent = G.score;
+    popText(hole, "-1", true);
+  }
+
+  function popText(hole, text, bad) {
+    var el = document.createElement("span");
+    el.className = "pop" + (bad ? " bad" : "");
+    el.textContent = text;
+    hole.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 780);
+  }
+
+  async function endNian() {
+    stopNian();
+    var beasts = document.querySelectorAll("#nian-field .beast");
+    for (var i = 0; i < beasts.length; i++) beasts[i].className = "beast";
+    if ($("btn-nian-start")) {
+      $("btn-nian-start").textContent = "再 来 一 局";
+      $("btn-nian-start").disabled = false;
+    }
+    if ($("nian-tip")) $("nian-tip").textContent = "本局 " + G.score + " 分 · 打中 " + G.hits + " 只";
+
+    try {
+      var r = await api("/scores", {
+        method: "POST",
+        body: { game: "nian", score: G.score, hits: G.hits, misses: G.misses, startedAt: G.startedAt }
+      });
+      if ($("nian-tip")) {
+        $("nian-tip").textContent = "本局 " + G.score + " 分 · 最佳 " + r.best + " 分" + (r.rank ? " · 第 " + r.rank + " 名" : "");
+      }
+    } catch (e) { /* 不入榜不影响玩 */ }
+
+    loadNianBoard();
+  }
+
+  async function loadNianBoard() {
+    try {
+      var r = await api("/scores?game=nian");
+      renderRank(
+        $("nian-board"),
+        (r.board || []).map(function (u) { return { no: u.no, nickname: u.nickname, val: u.score, unit: " 分" }; }),
+        NIAN_TITLES,
+        S.user && S.user.no
+      );
+    } catch (e) { /* 忽略 */ }
+  }
+
+  /* ================= 事件绑定 ================= */
+  function bind() {
+    $("btn-register").addEventListener("click", doRegister);
+    $("nick-input").addEventListener("keydown", function (e) { if (e.key === "Enter") doRegister(); });
+
+    $("btn-show-restore").addEventListener("click", function () {
+      $("restore-box").classList.toggle("hidden");
+    });
+    $("btn-restore").addEventListener("click", doRestore);
+    $("restore-code").addEventListener("keydown", function (e) { if (e.key === "Enter") doRestore(); });
+
+    $("btn-write").addEventListener("click", function () { setView("write"); });
+    $("btn-inbox").addEventListener("click", openInbox);
+    $("btn-wall").addEventListener("click", function () { setView("wall"); loadStats(); });
+    $("wall-shuffle").addEventListener("click", function () {
+      wallBatch++;
+      if (wallLastStats) renderWall(wallLastStats);
+    });
+    $("btn-card").addEventListener("click", function () { showCard(false); });
+    $("btn-close-modal").addEventListener("click", function () { $("modal").classList.add("hidden"); });
+    $("modal").addEventListener("click", function (e) {
+      if (e.target === $("modal")) $("modal").classList.add("hidden");
+    });
+    $("btn-copy-code").addEventListener("click", async function () {
+      try {
+        await navigator.clipboard.writeText(S.code || "");
+        toast("恢复码已复制");
+      } catch (e) {
+        toast("复制失败，手动记一下");
+      }
+    });
+
+    $("to-no").addEventListener("input", onToInput);
+    $("to-no").addEventListener("blur", function () {
+      var v = this.value.replace(/\D/g, "");
+      if (v) this.value = pad4(Number(v));
+    });
+    $("btn-send").addEventListener("click", doSend);
+    $("msg-body").addEventListener("input", updateCounter);
+
+    $("btn-fortune").addEventListener("click", openFortune);
+    $("btn-games").addEventListener("click", openGames);
+    $("btn-share").addEventListener("click", openShare);
+    $("card-fw").addEventListener("click", openFireworks);
+    $("card-nian").addEventListener("click", openNian);
+    $("btn-fw-send").addEventListener("click", sendFirework);
+    $("btn-nian-start").addEventListener("click", startNian);
+
+    // 打年兽：点中算打中，点洞穴算打空
+    $("nian-field").addEventListener("pointerdown", function (e) {
+      var hole = e.target && e.target.closest ? e.target.closest(".hole") : null;
+      if (!hole) return;
+      var beast = hole.querySelector(".beast");
+      if (beast && beast.classList.contains("up")) hitBeast(beast, hole);
+      else missTap(hole);
+    });
+
+    // 名帖
+    $("btn-pf-close").addEventListener("click", function () {
+      $("modal-profile").classList.add("hidden");
+    });
+    $("modal-profile").addEventListener("click", function (e) {
+      if (e.target === this) this.classList.add("hidden");
+    });
+    $("btn-pf-copy").addEventListener("click", function () {
+      if (pfUser) copyText(pad4(pfUser.no), "新年号已复制");
+    });
+    $("btn-pf-write").addEventListener("click", function () {
+      if (!pfUser) return;
+      $("modal-profile").classList.add("hidden");
+      if (S.user && pfUser.no === S.user.no) { openShare(); return; }
+      $("to-no").value = pad4(pfUser.no);
+      onToInput();
+      setView("write");
+    });
+
+    // 聊天
+    $("btn-chat").addEventListener("click", openChat);
+    $("btn-chat-send").addEventListener("click", sendChat);
+    $("chat-input").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); sendChat(); }
+    });
+    // 输入时把滚动推到底，键盘弹起也能看见最新一条
+    $("chat-input").addEventListener("focus", function () {
+      var list = $("chat-list");
+      if (list) setTimeout(function () { list.scrollTop = list.scrollHeight; }, 260);
+    });
+
+    // 签卡：分享（复制带网址的一段话）
+    $("btn-card-share").addEventListener("click", function () {
+      copyText(signShareBody(), "分享语已复制，去粘给同学");
+    });
+    $("btn-card-native").classList.toggle("hidden", !navigator.share);
+    $("btn-card-native").addEventListener("click", function () {
+      if (!navigator.share) return;
+      navigator.share({ title: "候春 · 丁未新年", text: signShareBody() }).catch(function () {});
+    });
+
+    // 签卡图片
+    $("btn-card-close").addEventListener("click", function () {
+      $("modal-card").classList.add("hidden");
+    });
+    $("modal-card").addEventListener("click", function (e) {
+      if (e.target === this) this.classList.add("hidden");
+    });
+
+    // 分享
+    $("btn-share-close").addEventListener("click", function () {
+      $("modal-share").classList.add("hidden");
+    });
+    $("modal-share").addEventListener("click", function (e) {
+      if (e.target === this) this.classList.add("hidden");
+    });
+    $("btn-share-copy").addEventListener("click", function () {
+      copyText(shareBody(), "已复制，去粘给同学");
+    });
+    $("btn-share-native").addEventListener("click", function () {
+      if (!navigator.share) return;
+      navigator.share({ title: "候春 · 丁未新年", text: shareBody() }).catch(function () {});
+    });
+
+    var backs = document.querySelectorAll("[data-back]");
+    for (var i = 0; i < backs.length; i++) {
+      backs[i].addEventListener("click", function () {
+        stopNian();
+        setView("home");
+      });
+    }
+  }
+
+  /* ================= 走起 ================= */
+  rollSideWish();
+  bind();
+  boot();
+})();
+</script>
+</body>
+</html>
